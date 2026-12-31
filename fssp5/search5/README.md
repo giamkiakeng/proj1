@@ -73,6 +73,7 @@ in Propositions 7.3 (12 or 13) and 7.4, (B2) alone, (B3) alone, and the problem 
 | `trisplit2.py`, `certgfix.py` | `trisplit2.py`: the tree of `trisplit.py` searched by several workers (one incremental CaDiCaL each, work stealing), resumable: every closed node (`U cube`) and every split node (`S cube`) is recorded, and a restart closes or splits the recorded nodes without a solver call (a node that is a proper subset of a closed cube is an ancestor of it, since the split rule is deterministic); `certgfix.py`: an LRAT certificate for every closed node of such a tree, on the formula of the paper's completion test (`germinc.py`, `germcert.py`: lines $2,\dots,N$, half-line to anti-diagonal 78, pumping pairs up to 39, the germ as unit clauses) or on that of `gfix.py`, checked by `lrat-check`; a node not refuted within the time limit is split; the verdict checks from the certified cubes alone that they cover the tree (Section 12) |
 | `near2.py` | is there a rule for $2,\dots,N$ that differs from a given rule in at most $D$ of the transitions that it uses (strict formula, no class; the unused entries are free)? |
 | `traces15.py`, `traces15_sat.py` | `traces15.py`: which neighbourhoods of the line 15 under $\delta_{14}$ the lines $2,\dots,14$ also use, and which of these lines exclude the length 15 for every five-state rule that shares them (exhaustive search without a solver; `--fsdfs` repeats it with `fsdfs.c`); `traces15_sat.py`: the rules in `runs/traces15/` that show that the other pairs of lines do not (Section 13) |
+| `repair.c`, `repair22.py` | `repair.c`: all five-state rules that synchronize the lines $2,\dots,N$ and differ from a given rule in at most $D$ of its listed entries (exhaustive search without a solver; `-jump`: the same with backjumping, `-count`: exactly $D$ changes, one search per choice); `repair22.py` runs it around the rule for $2,\dots,21$ and examines the rules that it finds (Section 14) |
 | `enum_satnode.py` | enumerates the models of $F_{14}$ at the satisfiable node of the stable-general tree, up to unused table entries, and writes the formula whose refutation certifies that there are no others |
 | `check_rule_formula.py`, `check_weak_lemmas.py`, `check_wwalls_enc.py` | tests: a rule of a class that synchronizes $2,\dots,N+2$ must satisfy the formula of `gcert.py` at $N$; the statements of Lemmas 6.5, 6.6 and 6.2' on the diagrams of given rules |
 | `leftb.py` | CNF: a rule that synchronizes one line with periodic input anti-diagonals at the left border (Section 8) |
@@ -1314,7 +1315,8 @@ are negative: unsatisfiable for $D\le4$ with $C=16,\dots,21$, for $D\le3$ with $
 $C=12,13$, for $D\le1$ with $C=9,10,11$ and for $D=0$ with $C=8$; the next $D$ is not decided in each case, and
 neither is $D=0$ for $C=6,7$. In particular no choice of the transitions that the lines $2,\dots,21$ do not use
 synchronizes the line 22. With four times the budget there was still no model for $C\ge8$. Section 11
-continues with a complete case split of these neighbourhoods.
+continues with a complete case split of these neighbourhoods, and Section 14 searches without a solver all rules
+that differ from the new rule in at most eight of its listed entries.
 
 Status: the rules are checked by simulation; the counts are estimates; the unsatisfiability statements of this
 section are solver answers without proofs. Nothing here is a proof. These rules are rules for an initial segment
@@ -1579,3 +1581,121 @@ synchronizes $2,\dots,14$, but not in minimal time (`https://relaymath.com/firin
 15 fires at time 33 in the cells $7,\dots,15$ only. Up to then it reads 40 neighbourhoods, and each of the lengths 9, 11
 and 13 alone has a line that reads all of them. The table differs from the rule for $2,\dots,21$ in at least 57 of the 75
 entries that this rule lists, for both ways to name the two auxiliary states.
+
+## 14. Changing entries of the rule for $2,\dots,21$
+
+Let $\delta_{21}$ be the rule for $2,\dots,21$ of Section 10 (`rules/five_state_2-21.txt`). It fails on the line 22, for
+every value of the entries that it leaves open. Which of its entries would have to change so that this line works as
+well? A reader of the preprint tried all changes of one and of two entries, without success. This section goes on up to
+eight changes, and then asks which changes are at least promising.
+
+```
+cd src
+python3 repair22.py            # every number of this section but the last two rows of the first table; about a minute
+python3 repair22.py --full     # these two rows and the comparison with fsdfs.c as well; about ten minutes on four cores
+```
+
+**Changes.** Every rule has the value `L` on `LLL` and `LL*`. The file lists 73 other entries. A five-state rule *has $d$
+changes* if it differs from $\delta_{21}$ on $d$ of these 73. The 21 entries that the file does not list are free: they
+may have any value, and they do not count as changes.
+
+> **Observation 14.1.** No five-state rule with at most eight changes synchronizes the lines $2,\dots,22$. So a rule for
+> these lines has at least nine changes.
+
+| $d$ | exactly $d$ changes: starting tables | failed branches | at most $d$ changes: failed branches |
+|---|---|---|---|
+| 0 | 1 | 5 | 4 |
+| 1 | 292 | 2,900 | 2,060 |
+| 2 | 42,048 | 292,940 | 58,622 |
+| 3 | 3,980,544 | 21,405,536 | 812,364 |
+| 4 | 278,638,080 | 1,313,123,596 | 7,852,476 |
+| 5 | | | 60,039,855 |
+| 6 | | | 398,397,647 |
+| 7 | | | 2,499,503,623 |
+| 8 | | | 15,621,391,772 |
+
+Status: exhaustive searches without a solver (`repair.c`). They simulate the lines $2,3,\dots,22$ in this order, and when
+a cell reads an entry that has no value yet, they try its values one after the other.
+
+- *Exactly $d$ changes:* one search for each choice of $d$ entries and $d$ new values, so $\binom{73}{d}4^d$ starting
+  tables. This is the reader's way to count, and the rows 0, 1 and 2 are the reader's numbers.
+- *At most $d$ changes:* a single search. A listed entry gets its old value, or another one as long as fewer than $d$ are
+  changed. It misses nothing: a rule with at most $d$ changes that synchronizes the lines is reached by giving every
+  entry the value that it has in this rule.
+- The second search was repeated with backjumping (as in `fsdfs2.c`) for all $d\le8$. It finds no rule either.
+
+A branch fails when an entry whose value is known gives a cell a wrong state: `F` too early, or another state than `F` at
+time $2n-2$. The second search does not even try a value that is wrong in the cell itself. That is why the row 0 has 5 in
+one column and 4 in the other: the line 22 of $\delta_{21}$ reads one free entry, and only the first search tries `F` there.
+
+Section 10 has the case $d\le4$ as a solver answer, for rules that fire from generals only.
+
+**The pattern at the left border.** Let $p(i)$ be `A`, `B`, `L` for $i\equiv2,0,1\pmod3$. By Section 11 the half-line of
+$\delta_{21}$ satisfies
+
+$$C_\infty(t,i)=p(i)\qquad\text{for } t\ge1,\ 2\le i\le \tfrac t3+2 .$$
+
+For example, its row at time 12 begins with `LABLAB`: the cells $2,\dots,6$ are `ABLAB`. The next lemma turns such a
+pattern into a length on which the rule fails.
+
+> **Lemma 14.2.** Let $s\ge1$, $Y:=3\cdot4^{2s}+s+1$ and $n:=2Y-2$. Suppose that the half-line of a five-state rule has
+> the state $p(i)$ in every cell $(t,i)$ with $s\le i\le\frac t3+2$ and $t+i=2n-2$ or $t+i=2n-3$. Then the rule does
+> not synchronize the line $n$. This length is $n=98$ for $s=1$, $n=1540$ for $s=2$ and $n=24582$ for $s=3$.
+
+Proof. The words of Lemma 4.1 of the paper are $y\mapsto C_\infty(2n-2-y,y)$ for $s\le y\le Y$ and
+$y\mapsto C_\infty(2n-3-y,y)$ for $s\le y\le Y-1$. All their cells satisfy $i\le\frac t3+2$. For the first word this is
+
+$$3(y-2)\le 2n-2-y\iff 4y\le 2n+4=4Y ,$$
+
+which holds for $y\le Y$. For the second word it is
+
+$$3(y-2)\le 2n-3-y\iff 4y\le 2n+3=4Y-1 ,$$
+
+which holds for $y\le Y-1$. So both words are $y\mapsto p(y)$, and they are 3-periodic. Also $s\le Y\le n-s$, because
+$n-s-Y=Y-s-2=3\cdot4^{2s}-1>0$. If the rule synchronized the line $n$, then Lemma 4.1 with $k=5$ and $\ell=3$ would give
+$Y-s\le3\cdot4^{2s}$. But $Y-s=3\cdot4^{2s}+1$. $\square$
+
+For $\delta_{21}$ and $s=2$ this is Observation 11.1. Besides `LLL`, the half-line of $\delta_{21}$ reads only the 20 entries
+listed there, the germ of $\delta_{21}$ (Section 11). So a solution differs from $\delta_{21}$ on at least one entry of this
+germ. But such a change does not always remove the pattern:
+
+> **Observation 14.3.** Count rules once if they agree on all entries that the lines $2,\dots,12$ read. Then 67 rules with
+> at most three changes synchronize $2,\dots,12$.
+> (a) To 62 of them Lemma 14.2 applies with $s=2$, and to four with $s=1$. So these 66 fail on the line 1540 or on the
+> line 98, for all values of the entries that the lines $2,\dots,12$ do not read.
+> (b) The last one has the changes `ALB` to `G`, `AGB` to `L`, `GBL` to `L`, and the free entries `GBB` = `G`, `LG*` = `A`.
+> Its half-line has the state `F` in the cell $(22,1)$, so it fails on every line $n\ge13$.
+
+Twelve of the 67 rules change one or two entries of the germ. The rule in (b) is one of them, and the other eleven have the
+pattern all the same.
+
+In (b) the new value of `ALB` puts a `G` into the cell 6 at time 9, directly to the right of the pattern, which then fills
+the cells $2,\dots,5$. The pattern survives this up to the anti-diagonal $t+i=22$, the last one that the line 12 shares with
+the half-line. On the next one all cells from $(16,7)$ to $(21,2)$ have other states, and $(22,1)$ is `F`. The line 13 fails
+even earlier: at time 16 its cell 9 is `F`, and no other cell is.
+
+**Long ranges come with the pattern.** The lines $2,\dots,N$ show the half-line on the cells with $t+i\le2N-2$. Say that a
+rule for these lines *leaves the pattern in view* if $C_\infty(t,i)\ne p(i)$ for a cell with $3\le i\le\frac t3+2$ and
+$t+i\le2N-2$. (The cell 2 does not count, because a pattern from the cell 3 on is enough for Lemma 14.2.)
+
+> **Observation 14.4.** For $d\le4$ the longest ranges $2,\dots,N$ of rules with at most $d$ changes that leave the pattern
+> in view are the following (rules are counted as in Observation 14.3, with $N$ in place of 12).
+
+| at most $d$ changes | longest range | rules | entry of the germ that they change | one of them |
+|---|---|---|---|---|
+| 1 | $2,\dots,5$ | 2 | `ABL` | `ABL` to `G` |
+| 2 | $2,\dots,6$ | 7 | `ABL` | `ABL`, `GGA` to `G` |
+| 3 | $2,\dots,8$ | 14 | `LBL` (7 rules), `LAL` (5) or `BLA` (2) | `ALG`, `GA*` to `G`, `LBL` to `L` |
+| 4 | $2,\dots,9$ | 9 | `ALB` | `ALB`, `LLA` to `G`, `BGB` to `L`, `LGL` to `A` |
+
+So every rule with at most four changes for $2,\dots,N$ with $10\le N\le21$ has the pattern in all cells
+$3\le i\le\frac t3+2$ that these lines show, and if the pattern goes on, Lemma 14.2 excludes the rule. A longer range alone
+is therefore no sign that a rule is closer to a solution. A better measure is the range of the rules that leave the
+pattern in view. If one entry has to be chosen, `ALB` has the most in its favour: all nine rules of the last row change it,
+and so does the rule in Observation 14.3 (b). This is a heuristic, not a result.
+
+Status: Lemma 14.2 is a proof (from Lemma 4.1 of the paper). Observations 14.1, 14.3 and 14.4 are exhaustive searches and
+simulations. In 14.3 (a) the hypotheses of Lemma 4.1 were also checked directly on the simulated half-lines, and
+`fsdfs.c`, called once for every choice of at most three entries, finds the same 67 rules. Rules with five or more changes
+that leave the pattern in view were not searched. Such a rule could still have another periodic pattern at the left
+border; Theorem 4.2 of the paper excludes every pattern of this kind for a solution.
