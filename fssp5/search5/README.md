@@ -72,6 +72,7 @@ in Propositions 7.3 (12 or 13) and 7.4, (B2) alone, (B3) alone, and the problem 
 | `verify_ext.py`, `trisplit.py` | `verify_ext.py`: an independent check (numpy) of every refutation that `germext` of the paper's supplement reports, by Lemma 4.1 or by a pumping pair; `trisplit.py`: tree search for a germ whose half-line is fixed (the formulas of `gfix.py` of the supplement), splitting on the free transitions in the order in which the lines need them, with one incremental solver and a conflict budget per node, and a random-probe estimate of the tree size (Section 12) |
 | `trisplit2.py`, `certgfix.py` | `trisplit2.py`: the tree of `trisplit.py` searched by several workers (one incremental CaDiCaL each, work stealing), resumable: every closed node (`U cube`) and every split node (`S cube`) is recorded, and a restart closes or splits the recorded nodes without a solver call (a node that is a proper subset of a closed cube is an ancestor of it, since the split rule is deterministic); `certgfix.py`: an LRAT certificate for every closed node of such a tree, on the formula of the paper's completion test (`germinc.py`, `germcert.py`: lines $2,\dots,N$, half-line to anti-diagonal 78, pumping pairs up to 39, the germ as unit clauses) or on that of `gfix.py`, checked by `lrat-check`; a node not refuted within the time limit is split; the verdict checks from the certified cubes alone that they cover the tree (Section 12) |
 | `near2.py` | is there a rule for $2,\dots,N$ that differs from a given rule in at most $D$ of the transitions that it uses (strict formula, no class; the unused entries are free)? |
+| `traces15.py`, `traces15_sat.py` | `traces15.py`: which neighbourhoods of the line 15 under $\delta_{14}$ the lines $2,\dots,14$ also use, and which of these lines exclude the length 15 for every five-state rule that shares them (exhaustive search without a solver; `--fsdfs` repeats it with `fsdfs.c`); `traces15_sat.py`: the rules in `runs/traces15/` that show that the other pairs of lines do not (Section 13) |
 | `enum_satnode.py` | enumerates the models of $F_{14}$ at the satisfiable node of the stable-general tree, up to unused table entries, and writes the formula whose refutation certifies that there are no others |
 | `check_rule_formula.py`, `check_weak_lemmas.py`, `check_wwalls_enc.py` | tests: a rule of a class that synchronizes $2,\dots,N+2$ must satisfy the formula of `gcert.py` at $N$; the statements of Lemmas 6.5, 6.6 and 6.2' on the diagrams of given rules |
 | `leftb.py` | CNF: a rule that synchronizes one line with periodic input anti-diagonals at the left border (Section 8) |
@@ -1481,3 +1482,100 @@ determined up to $t+i=10000$, and one germ whose half-line leaves the germ at $t
 of the 34 (27 satisfiable, 1 not decided with $10^6$ conflicts); the lines $2,\dots,13$ refute 1 of the next 28
 (14 satisfiable, 13 not decided). Complexity 16 is therefore a long way off with these methods.
 
+## 13. The line 15 under $\delta_{14}$ and the lines of shorter lengths
+
+$\delta_{14}$ (Table 4 of the paper) synchronizes the lines $2,\dots,14$; on the line 15 the cells 13, 14 and 15 are
+`F` at time 22 instead of 28. How much of this failure do the shorter lines already decide? A reader of the preprint
+observed that the line 15 uses 47 neighbourhoods up to time 22 and that 11 and 14 are the only two lengths whose lines
+use all of them. This section proves that, and then asks which of the shorter lines exclude the length 15 altogether.
+
+```
+cd src
+python3 traces15.py                 # every number of this section; no solver, under a second
+gcc -O2 -o fsdfs fsdfs.c -lm && python3 traces15.py --fsdfs ./fsdfs     # the searches again, by a second program
+python3 traces15_sat.py             # writes runs/traces15/witnesses.txt (PySAT)
+```
+
+**Traces.** For $2\le n\le14$ let $U_n$ be the set of neighbourhoods that the line $n$ of $\delta_{14}$ reads up to its
+firing time, that is, of the triples $(C_n(t,i-1),C_n(t,i),C_n(t,i+1))$ with $1\le i\le n$ and $0\le t\le2n-3$. Let $V$
+be the same set for the line 15 with $0\le t\le21$. For a set $K$ of lengths in $2,\dots,14$ let
+
+$$U_K:=\{\texttt{LLL},\texttt{LL*}\}\cup\bigcup_{n\in K}U_n .$$
+
+The first two neighbourhoods are included because every rule has the value `L` there.
+
+> **Lemma 13.1.** Let $\delta'$ be a five-state rule.
+> (a) $\delta'$ has the same lines as $\delta_{14}$ on all lengths in $K$ if and only if $\delta'=\delta_{14}$ on $U_K$.
+> (b) If $V\subseteq U_K$, then every such $\delta'$ has the same line 15 as $\delta_{14}$ up to time 22, with `F` in
+> the cells 13, 14 and 15. If $V\not\subseteq U_K$, then some such $\delta'$ has a different line 15 up to time 22.
+
+Proof. (a) Suppose that $\delta'=\delta_{14}$ on $U_K$, and let $n\in K$. The two lines of length $n$ are equal at time
+0. If they are equal at a time $t\le2n-3$, then they have the same neighbourhoods at time $t$. These lie in $U_n$, so
+both rules give the same states at time $t+1$. By induction the lines are equal up to time $2n-2$. Conversely, suppose
+that the lines are equal for all $n\in K$, and let $x\in U_n$ with $n\in K$. Then $x$ is the neighbourhood of a cell
+$(t,i)$ with $t\le2n-3$ in both lines, so $\delta'(x)=C_n(t+1,i)=\delta_{14}(x)$. On `LLL` and `LL*` both rules have
+the value `L`.
+
+(b) If $V\subseteq U_K$, then $\delta'=\delta_{14}$ on $V$ by (a), and the induction of (a), for the line 15 and the times
+$t\le21$, shows that the two lines 15 are equal up to time 22. If $V\not\subseteq U_K$, choose $x\in V\setminus U_K$ and
+let $\delta'$ be the rule that differs from $\delta_{14}$ only in its value at $x$. This is a rule, since $x$ is neither
+`LLL` nor `LL*`, and by (a) it has the same lines on $K$. Let $t$ be the first time at which the line 15 of
+$\delta_{14}$ reads $x$, and $(t,i)$ a cell where it does. Up to time $t$ the two lines 15 are equal, because no earlier
+step reads $x$. At the cell $(t+1,i)$, with $t+1\le22$, they differ, because $\delta'(x)\ne\delta_{14}(x)$. $\square$
+
+> **Observation 13.2.** $V$ has 47 elements, and $\{a,b\}=\{11,14\}$ is the only pair with $2\le a<b\le14$ and
+> $V\subseteq U_{\{a,b\}}$. No single length has this property.
+
+Proof. The sets $U_n$ and $V$ are finite and computed by simulation. The following facts about them can be checked by hand.
+Of the sets $U_2,\dots,U_{14}$,
+
+- only $U_{14}$ contains `BGG`, which is in $V$; so the pair contains 14;
+- only $U_{11}$ and $U_{12}$ contain `BGL`, which is in $V$; so the other length is 11 or 12;
+- neither $U_{12}$ nor $U_{14}$ contains `BG*`, which is in $V$; so the other length is not 12.
+
+This leaves $\{11,14\}$. Conversely, $V\setminus U_{11}$ has four elements, and all of them are in $U_{14}$:
+
+| neighbourhood, value | first cell $(t,i)$ of the line 15 | first cell $(t,i)$ of the line 14 |
+|---|---|---|
+| `BLA`, `A` | $(18,10)$ | $(16,10)$ |
+| `ABG`, `B` | $(19,11)$ | $(21,11)$ |
+| `BGG`, `G` | $(19,12)$ | $(19,10)$ |
+| `GGA`, `G` | $(19,13)$ | $(23,12)$ |
+
+$\square$
+
+By Lemma 13.1, every five-state rule with the same lines 11 and 14 as $\delta_{14}$ also has the same line 15 up to time
+22 and fails there, and $\{11,14\}$ is the only pair of lengths that decides the line 15 up to this time.
+
+*Counting.* The number 47 includes `LLL`, which the complexity $c_M$ of the paper leaves out; without it there are 46,
+and the pair is the same. It also includes 11 neighbourhoods with a border. They matter: for the 36 others alone,
+$\{12,14\}$ would be a second pair.
+
+**Which lengths exclude the length 15?** A rule with other lines can fail on the line 15 in another way. Say that $K$
+*excludes* the length 15 if no five-state rule with the same lines as $\delta_{14}$ on the lengths in $K$ synchronizes
+the line 15 at time 28.
+
+> **Observation 13.3.** (a) The length 14 alone excludes the length 15. So does every pair that contains 14.
+> (b) A pair in $2,\dots,13$ excludes the length 15 if and only if it is one of
+> $\{6,11\}$, $\{6,13\}$, $\{7,12\}$, $\{8,11\}$, $\{8,13\}$, $\{9,11\}$, $\{9,12\}$, $\{10,11\}$, $\{10,12\}$, $\{10,13\}$,
+> $\{11,12\}$, $\{11,13\}$, $\{12,13\}$.
+> So 25 of the 78 pairs in $2,\dots,14$ exclude it and 53 do not. No single length in $2,\dots,13$ excludes it.
+
+Status: exhaustive enumeration without a solver. By Lemma 13.1 (a) the condition on $K$ fixes the entries of the rule on
+$U_K$ and leaves all others free. The program simulates the line 15 and branches over the values of a free entry when
+it is first read. For $K=\{14\}$ there are 5083 failed branches and no solution. `fsdfs.c` repeats all 26 searches with the
+same result, and for five larger sets $K$ that do not exclude the length 15 both programs find the same numbers of rules
+(5, 38, 4, 4 and 1). For the 53 pairs, eight rules in `runs/traces15/witnesses.txt` suffice: each synchronizes the line
+15 and has the same lines as $\delta_{14}$ on four to eight lengths. They were found with a solver and are simulated by
+`traces15.py`. Every single length in $2,\dots,13$ belongs to one of the 53 pairs.
+
+The pairs do not decide larger sets: $K=\{2,\dots,10\}$ excludes the length 15, although no pair in it does (the same
+search).
+
+**Two related checks.** (i) The rule for $2,\dots,21$ of Section 10: the line 22 reads only one entry that the file leaves
+open, `AGG`, and it fails for each of the five values. This confirms without a solver that no choice of the open entries
+synchronizes the line 22. (ii) `traces15.py --relay FILE` asks the question of Observation 13.2 for a four-state table that
+synchronizes $2,\dots,14$, but not in minimal time (`https://relaymath.com/firing-squad.json`, not copied here). Its line
+15 fires at time 33 in the cells $7,\dots,15$ only. Up to then it reads 40 neighbourhoods, and each of the lengths 9, 11
+and 13 alone has a line that reads all of them. The table differs from the rule for $2,\dots,21$ in at least 57 of the 75
+entries that this rule lists, for both ways to name the two auxiliary states.
