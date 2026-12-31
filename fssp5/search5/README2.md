@@ -26,7 +26,7 @@ python3 traces15_sat.py             # writes runs/traces15/witnesses.txt (PySAT)
 firing time, that is, of the triples $(C_n(t,i-1),C_n(t,i),C_n(t,i+1))$ with $1\le i\le n$ and $0\le t\le2n-3$. Let $V$
 be the same set for the line 15 with $0\le t\le21$. For a set $K$ of lengths in $2,\dots,14$ let
 
-$$U_K:=\{\texttt{LLL},\texttt{LL*}\}\cup\bigcup_{n\in K}U_n .$$
+$$U_K:=\lbrace \texttt{LLL},\texttt{LL*}\rbrace\cup\bigcup_{n\in K}U_n .$$
 
 The first two neighbourhoods are included because every rule has the value `L` there.
 
@@ -49,8 +49,8 @@ let $\delta'$ be the rule that differs from $\delta_{14}$ only in its value at $
 $\delta_{14}$ reads $x$, and $(t,i)$ a cell where it does. Up to time $t$ the two lines 15 are equal, because no earlier
 step reads $x$. At the cell $(t+1,i)$, with $t+1\le22$, they differ, because $\delta'(x)\ne\delta_{14}(x)$. $\square$
 
-> **Observation 13.2.** $V$ has 47 elements, and $\{a,b\}=\{11,14\}$ is the only pair with $2\le a<b\le14$ and
-> $V\subseteq U_{\{a,b\}}$. No single length has this property.
+> **Observation 13.2.** $V$ has 47 elements, and $\lbrace a,b\rbrace=\lbrace 11,14\rbrace$ is the only pair with
+> $2\le a<b\le14$ and $V\subseteq U_{\lbrace a,b\rbrace}$. No single length has this property.
 
 Proof. The sets $U_n$ and $V$ are finite and computed by simulation. The following facts about them can be checked by hand.
 Of the sets $U_2,\dots,U_{14}$,
@@ -59,7 +59,7 @@ Of the sets $U_2,\dots,U_{14}$,
 - only $U_{11}$ and $U_{12}$ contain `BGL`, which is in $V$; so the other length is 11 or 12;
 - neither $U_{12}$ nor $U_{14}$ contains `BG*`, which is in $V$; so the other length is not 12.
 
-This leaves $\{11,14\}$. Conversely, $V\setminus U_{11}$ has four elements, and all of them are in $U_{14}$:
+This leaves $\lbrace 11,14\rbrace$. Conversely, $V\setminus U_{11}$ has four elements, and all of them are in $U_{14}$:
 
 | neighbourhood, value | first cell $(t,i)$ of the line 15 | first cell $(t,i)$ of the line 14 |
 |---|---|---|
@@ -71,11 +71,11 @@ This leaves $\{11,14\}$. Conversely, $V\setminus U_{11}$ has four elements, and 
 $\square$
 
 By Lemma 13.1, every five-state rule with the same lines 11 and 14 as $\delta_{14}$ also has the same line 15 up to time
-22 and fails there, and $\{11,14\}$ is the only pair of lengths that decides the line 15 up to this time.
+22 and fails there, and $\lbrace 11,14\rbrace$ is the only pair of lengths that decides the line 15 up to this time.
 
 *Counting.* The number 47 includes `LLL`, which the complexity $c_M$ of the paper leaves out; without it there are 46,
 and the pair is the same. It also includes 11 neighbourhoods with a border. They matter: for the 36 others alone,
-$\{12,14\}$ would be a second pair.
+$\lbrace 12,14\rbrace$ would be a second pair.
 
 **Which lengths exclude the length 15?** A rule with other lines can fail on the line 15 in another way. Say that $K$
 *excludes* the length 15 if no five-state rule with the same lines as $\delta_{14}$ on the lengths in $K$ synchronizes
@@ -83,20 +83,21 @@ the line 15 at time 28.
 
 > **Observation 13.3.** (a) The length 14 alone excludes the length 15. So does every pair that contains 14.
 > (b) A pair in $2,\dots,13$ excludes the length 15 if and only if it is one of
-> $\{6,11\}$, $\{6,13\}$, $\{7,12\}$, $\{8,11\}$, $\{8,13\}$, $\{9,11\}$, $\{9,12\}$, $\{10,11\}$, $\{10,12\}$, $\{10,13\}$,
-> $\{11,12\}$, $\{11,13\}$, $\{12,13\}$.
+> $\lbrace 6,11\rbrace$, $\lbrace 6,13\rbrace$, $\lbrace 7,12\rbrace$, $\lbrace 8,11\rbrace$, $\lbrace 8,13\rbrace$,
+> $\lbrace 9,11\rbrace$, $\lbrace 9,12\rbrace$, $\lbrace 10,11\rbrace$, $\lbrace 10,12\rbrace$, $\lbrace 10,13\rbrace$,
+> $\lbrace 11,12\rbrace$, $\lbrace 11,13\rbrace$, $\lbrace 12,13\rbrace$.
 > So 25 of the 78 pairs in $2,\dots,14$ exclude it and 53 do not. No single length in $2,\dots,13$ excludes it.
 
 Status: exhaustive enumeration without a solver. By Lemma 13.1 (a) the condition on $K$ fixes the entries of the rule on
 $U_K$ and leaves all others free. The program simulates the line 15 and branches over the values of a free entry when
-it is first read. For $K=\{14\}$ there are 5083 failed branches and no solution. `fsdfs.c` repeats all 26 searches with the
-same result, and for five larger sets $K$ that do not exclude the length 15 both programs find the same numbers of rules
+it is first read. For $K=\lbrace 14\rbrace$ there are 5083 failed branches and no solution. `fsdfs.c` repeats all 26
+searches with the same result, and for five larger sets $K$ that do not exclude the length 15 both programs find the same numbers of rules
 (5, 38, 4, 4 and 1). For the 53 pairs, eight rules in `runs/traces15/witnesses.txt` suffice: each synchronizes the line
 15 and has the same lines as $\delta_{14}$ on four to eight lengths. They were found with a solver and are simulated by
 `traces15.py`. Every single length in $2,\dots,13$ belongs to one of the 53 pairs.
 
-The pairs do not decide larger sets: $K=\{2,\dots,10\}$ excludes the length 15, although no pair in it does (the same
-search).
+The pairs do not decide larger sets: $K=\lbrace 2,\dots,10\rbrace$ excludes the length 15, although no pair in it does
+(the same search).
 
 **Two related checks.** (i) The rule for $2,\dots,21$ of Section 10: the line 22 reads only one entry that the file leaves
 open, `AGG`, and it fails for each of the five values. This confirms without a solver that no choice of the open entries
@@ -235,9 +236,9 @@ then asks which of the kept entries have to go.
 
 ```
 cd src
-python3 keep8.py            # every number of this section but those of 15.4 (b) and 15.5; about 20 seconds
-python3 keep8.py --full     # these as well; about five minutes on four cores
-python3 keep8_sat.py        # the searches again with a SAT solver (PySAT); about eight minutes on four cores
+python3 keep8.py            # all numbers but those of 15.4 (b) and 15.5; about 20 seconds
+python3 keep8.py --full     # all numbers; about five minutes on four cores
+python3 keep8_sat.py        # the searches with a SAT solver (PySAT); about eight minutes
 ```
 
 **The starting rule.** Let $\delta_8$ be $\delta_{21}$ with the changes `AAL` = `G`, `ALA` = `G`, `GA*` = `G`, `GLA` = `L`,
@@ -384,13 +385,15 @@ lines. The last search allows all of these releases at once:
 Shorter ranges have 56,242,389 rules ($2,\dots,9$), 49,316,760 ($2,\dots,10$) and 2,735,330 ($2,\dots,11$). The first of the
 three rules for $2,\dots,13$ is $\delta_{21}$ with these 35 values:
 
-    LLG=A LLA=B LLB=B LGL=A LGB=L LG*=B LAL=B LBL=L LBG=G GLG=A GLA=L GLB=G GGL=A GGA=A GGB=G GAG=G GAA=A GA*=G
-    GBL=A GBG=A GBA=L GBB=L GB*=L ALA=G ALB=B AGG=A AGA=L AGB=B AAL=G AAG=G BGG=G BGA=B BGB=A BAG=G BBB=B
+    LLG=A LLA=B LLB=B LGL=A LGB=L LG*=B LAL=B LBL=L LBG=G GLG=A GLA=L GLB=G
+    GGL=A GGA=A GGB=G GAG=G GAA=A GA*=G GBL=A GBG=A GBA=L GBB=L GB*=L ALA=G
+    ALB=B AGG=A AGA=L AGB=B AAL=G AAG=G BGG=G BGA=B BGB=A BAG=G BBB=B
 
 The second is the first with `GB*` = `G`. The third is $\delta_{21}$ with these 35 values:
 
-    LLG=A LLA=B LLB=B LGL=L LGG=G LGB=B LG*=B LAL=B LA*=B LBG=A LB*=L GLG=A GLA=L GGL=A GGA=G GGB=L GAG=L GAA=A
-    GA*=G GBG=A GBA=L GBB=L GB*=B ALG=B ALA=G ALB=G AGG=G AGA=A AAL=G AAG=B BGB=L BA*=G BBL=L BBA=A BBB=A
+    LLG=A LLA=B LLB=B LGL=L LGG=G LGB=B LG*=B LAL=B LA*=B LBG=A LB*=L GLG=A
+    GLA=L GGL=A GGA=G GGB=L GAG=L GAA=A GA*=G GBG=A GBA=L GBB=L GB*=B ALG=B
+    ALA=G ALB=G AGG=G AGA=A AAL=G AAG=B BGB=L BA*=G BBL=L BBA=A BBB=A
 
 They have 27, 27 and 26 changes. Their pattern ends in the cell $(9,4)$, $(9,4)$ and $(9,5)$. With at most four changes the
 rules that leave the pattern in view reach only $2,\dots,9$ (Observation 14.4).
