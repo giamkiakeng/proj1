@@ -1595,9 +1595,9 @@ python3 repair22.py            # every number of this section but the last two r
 python3 repair22.py --full     # these two rows and the comparison with fsdfs.c as well; about ten minutes on four cores
 ```
 
-**Changes.** Every rule has the value `L` on `LLL` and `LL*`. The file lists 73 other entries. A five-state rule *has $d$
-changes* if it differs from $\delta_{21}$ on $d$ of these 73. The 21 entries that the file does not list are free: they
-may have any value, and they do not count as changes.
+**Changes.** Every rule has the value `L` on `LLL` and `LL*`. The file lists 73 other entries. We say that a five-state rule
+has $d$ changes if it differs from $\delta_{21}$ on $d$ of these 73. The 21 entries that the file does not list are free:
+they may have any value, and they do not count as changes.
 
 > **Observation 14.1.** No five-state rule with at most eight changes synchronizes the lines $2,\dots,22$. So a rule for
 > these lines has at least nine changes.
@@ -1617,9 +1617,9 @@ may have any value, and they do not count as changes.
 Status: exhaustive searches without a solver (`repair.c`). They simulate the lines $2,3,\dots,22$ in this order, and when
 a cell reads an entry that has no value yet, they try its values one after the other.
 
-- *Exactly $d$ changes:* one search for each choice of $d$ entries and $d$ new values, so $\binom{73}{d}4^d$ starting
+- Exactly $d$ changes: one search for each choice of $d$ entries and $d$ new values, so $\binom{73}{d}4^d$ starting
   tables. This is the reader's way to count, and the rows 0, 1 and 2 are the reader's numbers.
-- *At most $d$ changes:* a single search. A listed entry gets its old value, or another one as long as fewer than $d$ are
+- At most $d$ changes: a single search. A listed entry gets its old value, or another one as long as fewer than $d$ are
   changed. It misses nothing: a rule with at most $d$ changes that synchronizes the lines is reached by giving every
   entry the value that it has in this rule.
 - The second search was repeated with backjumping (as in `fsdfs2.c`) for all $d\le8$. It finds no rule either.
@@ -1661,8 +1661,10 @@ germ. But such a change does not always remove the pattern:
 
 > **Observation 14.3.** Count rules once if they agree on all entries that the lines $2,\dots,12$ read. Then 67 rules with
 > at most three changes synchronize $2,\dots,12$.
+>
 > (a) To 62 of them Lemma 14.2 applies with $s=2$, and to four with $s=1$. So these 66 fail on the line 1540 or on the
 > line 98, for all values of the entries that the lines $2,\dots,12$ do not read.
+>
 > (b) The last one has the changes `ALB` to `G`, `AGB` to `L`, `GBL` to `L`, and the free entries `GBB` = `G`, `LG*` = `A`.
 > Its half-line has the state `F` in the cell $(22,1)$, so it fails on every line $n\ge13$.
 
