@@ -2,7 +2,8 @@
 
 Working notes and programs for the open question of the paper in `../paper`: is there a five-state
 minimal-time solution of the firing squad synchronization problem? Nothing here answers it. The programs
-search restricted classes of five-state rules, and this file records what each search found.
+search restricted classes of five-state rules, and this file records what each search found. Sections 13 to 15
+are in [README2.md](README2.md).
 
 Conventions. States `L` (quiescent), `G` (general), auxiliary `A`, `B`, firing `F`; `*` is the border. A
 *line* is the diagram $C_n$ of the line of length $n$; a rule *synchronizes* $n$ if $C_n$ is all `F` at time
@@ -73,6 +74,8 @@ in Propositions 7.3 (12 or 13) and 7.4, (B2) alone, (B3) alone, and the problem 
 | `trisplit2.py`, `certgfix.py` | `trisplit2.py`: the tree of `trisplit.py` searched by several workers (one incremental CaDiCaL each, work stealing), resumable: every closed node (`U cube`) and every split node (`S cube`) is recorded, and a restart closes or splits the recorded nodes without a solver call (a node that is a proper subset of a closed cube is an ancestor of it, since the split rule is deterministic); `certgfix.py`: an LRAT certificate for every closed node of such a tree, on the formula of the paper's completion test (`germinc.py`, `germcert.py`: lines $2,\dots,N$, half-line to anti-diagonal 78, pumping pairs up to 39, the germ as unit clauses) or on that of `gfix.py`, checked by `lrat-check`; a node not refuted within the time limit is split; the verdict checks from the certified cubes alone that they cover the tree (Section 12) |
 | `near2.py` | is there a rule for $2,\dots,N$ that differs from a given rule in at most $D$ of the transitions that it uses (strict formula, no class; the unused entries are free)? |
 | `traces15.py`, `traces15_sat.py` | `traces15.py`: which neighbourhoods of the line 15 under $\delta_{14}$ the lines $2,\dots,14$ also use, and which of these lines exclude the length 15 for every five-state rule that shares them (exhaustive search without a solver; `--fsdfs` repeats it with `fsdfs.c`); `traces15_sat.py`: the rules in `runs/traces15/` that show that the other pairs of lines do not (Section 13) |
+| `repair.c`, `repair22.py` | `repair.c`: all five-state rules that synchronize the lines $2,\dots,N$ and differ from a given rule in at most $D$ of its listed entries (exhaustive search without a solver; `-jump`: the same with backjumping, `-count`: exactly $D$ changes, one search per choice); `repair22.py` runs it around the rule for $2,\dots,21$ and examines the rules that it finds (Section 14) |
+| `extend.c`, `keep8.py`, `keep8_sat.py` | `extend.c`: the numbers of five-state rules that contain given entries and synchronize the lines $n_0,\dots,n$, for every $n\le N$ (exhaustive search without a solver, along the anti-diagonals; `-left V`: only the rules that leave the pattern of Section 14 in view of the line $V$; `-release K`: one search for every choice of $K$ given entries and new values for them); `keep8.py` runs it for a rule that synchronizes $2,\dots,8$ and examines the rules that it finds; `keep8_sat.py`: the same searches with a SAT solver (Section 15) |
 | `enum_satnode.py` | enumerates the models of $F_{14}$ at the satisfiable node of the stable-general tree, up to unused table entries, and writes the formula whose refutation certifies that there are no others |
 | `check_rule_formula.py`, `check_weak_lemmas.py`, `check_wwalls_enc.py` | tests: a rule of a class that synchronizes $2,\dots,N+2$ must satisfy the formula of `gcert.py` at $N$; the statements of Lemmas 6.5, 6.6 and 6.2' on the diagrams of given rules |
 | `leftb.py` | CNF: a rule that synchronizes one line with periodic input anti-diagonals at the left border (Section 8) |
@@ -112,7 +115,7 @@ Checks of the programs:
 - `lrat-check` prints `VERIFIED` also for a proof that does not contain the empty clause, so a satisfiable
   formula can look certified. `certify.sh` therefore reports a certificate only if CaDiCaL answers
   `UNSATISFIABLE` and the last lemma of the proof is the empty clause. This check was added when a satisfiable formula
-  of Section 7 (strong reading, $I=(G\,B)$, $N=4$) passed `lrat-check`; the table of Proposition 7.1 is from
+  of Section 7 (strong reading, $I=(G\thinspace B)$, $N=4$) passed `lrat-check`; the table of Proposition 7.1 is from
   runs with the check. All certificates of Section 4 had the answer `UNSATISFIABLE`.
 - The classes of Section 3 that `decdfs.c` exhausts are also unsatisfiable for `msim.py`.
 - `gcert.py 4 9 --front1 --tlim 1` (four states, no class) closes the tree with 38 certified cubes and 20
@@ -140,7 +143,7 @@ Checks of the programs:
 
 **Observation (simulation, $3\le n\le 45$).** In Mazoyer's six-state solution the line of length $n\ge 10$
 contains verbatim copies of shorter lines. With $m=\lceil n/3\rceil$ and $T=2n-2m$,
-$$C_n(T+s,\;n-m+i)=C_m(s,i)\qquad(s\ge 2,\ 1\le i\le m),$$
+$$C_n(T+s,\ n-m+i)=C_m(s,i)\qquad(s\ge 2,\ 1\le i\le m),$$
 and the same holds for the remaining part: with $r_0=n$, $m_j=\lceil r_j/3\rceil$, $r_{j+1}=r_j-m_j$, the
 cells $r_j-m_j+1,\dots,r_j$ carry a copy of $C_{m_j}$ from its row 2 on, shifted to end at time $2n-2$, as
 long as $m_j\ge 3$. The right third of the line is a line of its own that starts when the echo of the right
@@ -159,7 +162,7 @@ $m\ge m_{\min}$. Optional further conditions, all satisfied by Mazoyer's solutio
 Calibration on Mazoyer's table ($N=36$, lengths from 3): satisfiable for $(a,s_0,m_{\min})=(2,2,3)$, wake 4,
 static general 2, $(P,c)=(3,2)$; unsatisfiable for $s_0=1$, for $a=1$, for wake $\le 3$, for $c\le 1$.
 
-**Five states** (lengths from 2, $(a,s_0,m_{\min})=(2,2,3)$):
+**Five states**, lengths from 2, $(a,s_0,m_{\min})=(2,2,3)$:
 
 | conditions | result |
 |---|---|
@@ -193,7 +196,7 @@ $M_n(t,i)=\varphi(\text{window of } c_n \text{ around } (t,i))$; the five-state 
 
 ## 4. Rules that are local images of Mazoyer's solution
 
-**Class.** A map $\pi$ from windows of Mazoyer's diagrams to $\{$`L`, `G`, `A`, `B`$\}$ such that
+**Class.** A map $\pi$ from windows of Mazoyer's diagrams to $\lbrace \texttt{L},\texttt{G},\texttt{A},\texttt{B}\rbrace$ such that
 $c_n(t,i)=\pi(\text{window of } M_n \text{ around } (t,i))$ are the diagrams of one five-state rule that
 starts from `G L ... L` and fires at $2n-2$. Every such rule would be a five-state minimal-time solution for
 all lengths that Mazoyer's rule synchronizes, because the conditions only involve the finitely many local
@@ -239,8 +242,8 @@ All without copies; "incremental" is `mcopy_inc.py`, which reports the largest $
 | quiescent wherever Mazoyer's diagram is quiescent | 3..10 satisfiable (29 s); 3..11 unknown |
 
 Image solutions, that is (B2) of the paper alone, $\delta(I(z),I(y),I(x))=I(\delta(x,y,z))$ for an involution
-$I$ of the states: satisfiable for 2..11 with $I$ the identity (Kissat, 345 s), and for 2..9 with $I=(A\,B)$
-(61 s) and $I=(L\,B)$ (37 s); longer lengths unknown. (Proposition 6.6 of the paper excludes them only together
+$I$ of the states: satisfiable for 2..11 with $I$ the identity (Kissat, 345 s), and for 2..9 with $I=(A\thinspace B)$
+(61 s) and $I=(L\thinspace B)$ (37 s); longer lengths unknown. (Proposition 6.6 of the paper excludes them only together
 with (B1), (B3) and (B4).)
 
 Neighbourhoods of the five rules of Proposition 6.3 (`near.py`, plain formula, half-line to the anti-diagonal
@@ -364,8 +367,8 @@ $3\cdot10^{12}$ nodes and is running; the whole class would need about 15 proces
 ## 6. Stable generals
 
 In this section (B1) is read in the strong reading of the paper,
-$$\delta(x,G,y)=G\quad\text{unless }x,y\in\{G,\ast\},$$
-and $\delta$ may have any number of states; $W$ is the set of working states and $W'=W\setminus\{G\}$.
+$$\delta(x,G,y)=G\quad\text{unless }x,y\in\lbrace G,\ast\rbrace,$$
+and $\delta$ may have any number of states; $W$ is the set of working states and $W'=W\setminus\lbrace G\rbrace$.
 Lemmas 6.1 to 6.3 are proved here by hand; everything after them is a computer result with the status stated.
 
 **Lemma 6.1 (a stable general fires only from three generals).** Let $\delta$ satisfy (B1).
@@ -375,7 +378,7 @@ Lemmas 6.1 to 6.3 are proved here by hand; everything after them is a computer r
 2. If moreover $\delta$ synchronizes the line of length $n\ge2$ at time $2n-2$, then in this line
    (a) the first cell is in state $G$ at all times $t\le2n-3$;
    (b) every cell is in state $G$ at time $2n-3$;
-   (c) at no time $t\le2n-4$ are three adjacent positions in $\{G,\ast\}$, where the positions $0$ and $n+1$
+   (c) at no time $t\le2n-4$ are three adjacent positions in $\lbrace G,\ast\rbrace$, where the positions $0$ and $n+1$
        are the borders;
    (d) a cell in state $G$ at a time $t\le2n-4$ is in state $G$ at time $t+1$.
 
@@ -386,7 +389,7 @@ $G$ as long as the second cell is not in state $G$, by (B1), and it is in state 
 cell is in state $G$; so the second cell is in state $G$ at time 3. Then $F=C_3(4,2)=\delta(G,G,z)$ with
 $z=C_3(3,3)\in W$, and (B1) gives $z=G$ and $\delta(G,G,G)=F$.
 
-2. (c) If three adjacent positions are in $\{G,\ast\}$ at time $t$, the middle one is a cell in state $G$
+2. (c) If three adjacent positions are in $\lbrace G,\ast\rbrace$ at time $t$, the middle one is a cell in state $G$
 (two borders are not adjacent to the same cell for $n\ge2$), and it is in state $F$ at time $t+1$ by part 1; so
 $t+1\ge2n-2$. (d) By (B1) and (c). (a) The first cell is in state $G$ at time 0; by (d) it stays so up to time
 $2n-3$. (b) By (a), $F=C_n(2n-2,1)=\delta(\ast,G,y)$ with $y=C_n(2n-3,2)$, so $y=G$ by (B1). If the cell $i<n$
@@ -450,8 +453,8 @@ below violate exactly this on the lines beyond those they synchronize: on these 
 distance 2 appear a few steps after the reflection, one step before three adjacent generals.
 
 **The front and the 21 cases (five states).** By Lemma 6.2 and the return-chain lemma the front cells
-$f_t=C_\infty(t,t+1)$, $t\ge1$, are in $\{A,B\}$; $f_1=A$ after renaming, and $f_{t+1}=\delta(f_t,L,L)$. So
-the front is $A\,A\,A\cdots$ (type a), $A\,B\,B\cdots$ (type b) or $A\,B\,A\,B\cdots$ (type c). The right end
+$f_t=C_\infty(t,t+1)$, $t\ge1$, are in $\lbrace A,B\rbrace$; $f_1=A$ after renaming, and $f_{t+1}=\delta(f_t,L,L)$. So
+the front is $A\thinspace A\thinspace A\cdots$ (type a), $A\thinspace B\thinspace B\cdots$ (type b) or $A\thinspace B\thinspace A\thinspace B\cdots$ (type c). The right end
 at time $n-1$ is $\delta(f_{n-1},L,\ast)\ne f_n$ (return chain). This gives $3+9+9=21$ cases, named by the
 front type and the values of $\delta(A,L,\ast)$ and, for the types b and c, $\delta(B,L,\ast)$.
 
@@ -466,25 +469,25 @@ refutation at $N$ says that no rule of the class synchronizes all lines $2,\dots
 | formula | result |
 |---|---|
 | the class, lines $2,\dots,N$ | rule for 2..13 (`rules/stable_generals_2-13.txt`, Kissat, 428 s); $N=14$: Kissat stopped after 58 min without an answer; the tree search below found a rule for 2..14 (`rules/stable_generals_2-14.txt`) |
-| the 21 cases, `mcopy_inc.py`, 900 s each (stopped after five cases) | case a with $\delta(A,L,\ast)=L$: refuted at 12 (236 s); case a with $G$ and case a with $B$: rules for 2..12 (the rule for 2..13 is in case a with $B$); case b with $\delta(A,L,\ast)=L$ and $\delta(B,L,\ast)\in\{L,A\}$: refuted at 3; case b with $L$, $G$: rule for 2..12 |
+| the 21 cases, `mcopy_inc.py`, 900 s each (stopped after five cases) | case a with $\delta(A,L,\ast)=L$: refuted at 12 (236 s); case a with $G$ and case a with $B$: rules for 2..12 (the rule for 2..13 is in case a with $B$); case b with $\delta(A,L,\ast)=L$ and $\delta(B,L,\ast)\in\lbrace L,A\rbrace$: refuted at 3; case b with $L$, $G$: rule for 2..12 |
 | the 126 half-lines up to the anti-diagonal 6 as cases (`germw 6 40`, `germscan.py`, 20,000 conflicts per call) | 5 refuted at $N\le11$; in the other 121 a rule for 2..9 (10 cases), 2..10 (73), 2..11 (35) or 2..12 (3) is found before the budget ends |
 | with the conditions of Lemmas 6.1 and 6.3 on the first 10 rows after the reflection of the lines up to 40 (`--early 40 10 --wgap`) | rule for 2..11 (incremental, 300 s; it has three adjacent generals on the lines $12,\dots,50$ between 10 and 18 steps after the reflection, just after the rows constrained); $N=12$ not decided (run stopped) |
 | lines $2,\dots,N$ and the complete line 20 (`--extra 20`) | rule for 2..9 and 20 (incremental, 451 s); its half-line is periodic with period 4 in time and space, which fits the length 20 |
-| lines 2, 19, 22 complete, and PUMP$(n,n')$ for $n<n'\le22$ (`mcopy.py 5 2 --extra 19,22 --pump 22`) | not decided: no answer from the incremental solver in 8 minutes; the Kissat run was stopped without an answer |
+| lines 2, 19, 22 complete, and $\mathrm{PUMP}(n,n')$ for $n<n'\le22$ (`mcopy.py 5 2 --extra 19,22 --pump 22`) | not decided: no answer from the incremental solver in 8 minutes; the Kissat run was stopped without an answer |
 
 The rule for 2..13 synchronizes exactly the lengths 2..13 among 2..80. On its half-line the cells 2, 3, 4 are
-constant ($A$, $B$, $L$) from time 5 on and the cells beyond are in $\{L,A\}$ (checked for $t<380$), where the
+constant ($A$, $B$, $L$) from time 5 on and the cells beyond are in $\lbrace L,A\rbrace$ (checked for $t<380$), where the
 table is the elementary rule 62; the echo of the right end is a signal in state $B$. So the class contains the
 same kind of rule as the unrestricted problem (compare $\delta_{14}$ of the paper, elementary rule 22): a
 chaotic half-line over two states that happens to fit all short lengths. Such rules exist in almost every
 case of the case analysis, which is why splitting into cases does not help at these lengths.
 
-Half-lines of low complexity. `germw M NP -k K` lists the half-lines of the class (over $\{L,A,B\}$, first
+Half-lines of low complexity. `germw M NP -k K` lists the half-lines of the class (over $\lbrace L,A,B\rbrace$, first
 cell $G$) below the anti-diagonal $M$ that use at most $K$ transitions, with the front and pumping conditions.
 For $M=78$, $NP=40$: none with $K\le12$, and 5, 41, 201, 956, 4004, 16856 with exactly $13,\dots,18$
 transitions; the count grows by a factor of about 4.2 per transition. Of the 35 neighbourhoods $(G,y,z)$ and
-$(x,y,z)\ne(L,L,L)$ over $\{L,A,B\}$ that `germw` counts, a half-line of the class uses at most 34: a wall
-that is not next to a barrier is created from a neighbourhood in $\{L,A,B\}^3$, which by Lemma 6.2 never
+$(x,y,z)\ne(L,L,L)$ over $\lbrace L,A,B\rbrace$ that `germw` counts, a half-line of the class uses at most 34: a wall
+that is not next to a barrier is created from a neighbourhood in $\lbrace L,A,B\rbrace^3$, which by Lemma 6.2 never
 occurs on the half-line, and every line of length $n\ge5$ has such a wall among its cells 3, 4, 5 (otherwise
 the cells 4, 5 and the cell 6 or the right border would be three adjacent barriers before time $2n-3$). So
 listing the half-lines by complexity cannot settle the class with these programs: it would have to reach 34.
@@ -498,7 +501,7 @@ never $L$); at every node the formula for the lines $2,\dots,N$ is solved increm
 of the transitions fixed so far, with a budget of 3000 conflicts. A node that the solver refutes is closed, a
 node with a model ends the search with a rule, and a node where the budget runs out is branched on the next
 transition. The branching is complete: by Lemma 6.2 and the clauses of the formula a half-line cell $i\ge2$ is
-in $\{L,A,B\}$, and $\delta(G,L,L)=A$ after renaming. So if every node is closed, the formula is
+in $\lbrace L,A,B\rbrace$, and $\delta(G,L,L)=A$ after renaming. So if every node is closed, the formula is
 unsatisfiable. The tree is cut at depth 7 into 341 subtrees (and 36 nodes closed above them), which run as
 separate jobs.
 
@@ -513,7 +516,7 @@ in the subtree 309 (11 transitions of the half-line fixed):
 `rules/stable_generals_2-14.txt` (SHA-256 `dec76662...0a359415`), satisfies (B1) on its whole table, has
 exactly the neighbourhoods $GGG$, $\ast GG$, $GG\ast$ with image $F$, and synchronizes the lines
 $2,\dots,14$ and no other length up to 120 (direct simulation). So the stable-general class reaches the same
-length 14 as the unrestricted rules $\delta_{14},\dots$ of the paper. Its front is of type c ($A\,B\,A\,B\cdots$),
+length 14 as the unrestricted rules $\delta_{14},\dots$ of the paper. Its front is of type c ($A\thinspace B\thinspace A\thinspace B\cdots$),
 and its half-line is eventually periodic: the cells 2 to 6 have period 2 in time from time 6 on, and every cell
 $i\ge7$ is constant from time $i-1$ on ($B$ for odd $i$, $A$ for even $i$; checked for $t<150$). The half-line
 uses 26 neighbourhoods, the lines $2,\dots,14$ use 78. On every line $15\le n\le120$ the last cell is
@@ -546,11 +549,11 @@ the clause lines `67957a4ce7230559cf9fc2b463d66096be3056b00b8a01001465fd2ef260f0
 5. the first cell of the half-line is $G$ and no other cell of the half-line up to the anti-diagonal 27 is
    (Lemma 6.2 with $N=16$, which reaches the anti-diagonal 28);
 6. the conclusions of Lemma 6.1 and of Lemma 6.3 for the lines $n\le14$;
-7. PUMP$(n,n')$ for $4\le n<n'\le14$ (Lemma 3.3 of the paper for the lines $n$ and $n'$).
+7. $\mathrm{PUMP}(n,n')$ for $4\le n<n'\le14$ (Lemma 3.3 of the paper for the lines $n$ and $n'$).
 
 So $\delta$ with its diagrams satisfies $F_{14}$. A *node* of the search tree is a set of transitions of the
 half-line, fixed in the order in which the anti-diagonals $3,\dots,27$ need them; the root is
-$\{\delta(G,L,L)=A\}$, and the children of a node give the next transition that the half-line needs the values
+$\lbrace \delta(G,L,L)=A\rbrace$, and the children of a node give the next transition that the half-line needs the values
 $L$, $A$, $B$, except $L$ if the cell is a front cell. By the items 4 and 5 the half-line of $\delta$ is a path
 from the root through this tree.
 
@@ -611,7 +614,7 @@ $N=15$ reaches the anti-diagonal 26). If it satisfied these as well, its half-li
 tree above and the proof of Theorem 6.4 would apply to it, because the node $\gamma^\ast$ is closed for the
 lines $2,\dots,15$. The front cell $(13,14)$ is $\delta(f,L,L)$ for the front state $f$ of the cell 13, which is
 $A$ or $B$ and has occurred as a front state before (the front states of the cells $2,\dots,13$ are in
-$\{A,B\}$ and each is the image of its predecessor); so this cell is $A$ or $B$ again. The cell $(25,2)$ is not
+$\lbrace A,B\rbrace$ and each is the image of its predecessor); so this cell is $A$ or $B$ again. The cell $(25,2)$ is not
 $G$, because the first cell is $G$ and the line 15 would fire at time 26. Hence:
 
 > every five-state rule with (B1) that synchronizes $2,\dots,15$ has a wall on the anti-diagonal 27 of its
@@ -652,7 +655,7 @@ value. The cells $2,\dots,n-1$ of the line $n$ are its *interior* cells.
 
 **Lemma 6.5 (interior walls).** Let $\delta$ satisfy (B1w) and (B3w) and synchronize the line of length
 $n\ge3$. Then in this line
-(a) at no time $t\le2n-4$ are three adjacent positions in $\{G,\ast\}$ (the positions 0 and $n+1$ are the
+(a) at no time $t\le2n-4$ are three adjacent positions in $\lbrace G,\ast\rbrace$ (the positions 0 and $n+1$ are the
 borders);
 (b) an interior cell in state $G$ at a time $t\le2n-4$ is in state $G$ at time $t+1$;
 (c) if some interior cell is in state $G$ at time $2n-3$, then every cell is in state $G$ at time $2n-3$.
@@ -668,7 +671,7 @@ So a line either never has an interior cell in state $G$, or it fires from the r
 
 **Lemma 6.6 (gaps, weak reading).** Let $\delta$ satisfy (B1w) and (B3w) and synchronize the line of length
 $n\ge3$, and let $t\le2n-4$. With $M$ as in Lemma 6.3, put
-$M_b(1)=|W'|$ and $M_b(\ell)=|W|\,|W'|^{\ell-1}+M_b(\ell-1)$.
+$M_b(1)=|W'|$ and $M_b(\ell)=|W|\thinspace|W'|^{\ell-1}+M_b(\ell-1)$.
 
 1. If the interior cells $p<q$ are in state $G$ at time $t$, $q-p=\ell+1\ge2$, and no cell between them is in
    state $G$ at time $t$, then $2n-3-t\le M(\ell)$.
@@ -695,7 +698,7 @@ in state $G$ at a time $u\le2n-4$ (Lemma 6.5 (a) for the positions 0, 1, 2), so 
 $t,\dots,2n-4$ lie in $W'$, and they are pairwise distinct because the cell is in state $G$ at time $2n-3$.
 For $\ell\ge2$: let $s\ge t$ be the least time at which one of the cells $2,\dots,\ell$ is in state $G$. The
 configurations of the cells $1,\dots,\ell$ at the times $t,\dots,s-1$ lie in $W\times W'^{\ell-1}$ and are
-pairwise distinct as before, so $s-t\le|W|\,|W'|^{\ell-1}$. If $s\le2n-4$, the leftmost of the cells
+pairwise distinct as before, so $s-t\le|W|\thinspace|W'|^{\ell-1}$. If $s\le2n-4$, the leftmost of the cells
 $2,\dots,\ell$ in state $G$ at time $s$ is an interior cell $q'$ with no interior cell in state $G$ to its
 left, and induction gives $2n-3-s\le M_b(q'-1)\le M_b(\ell-1)$. $\square$
 
@@ -726,7 +729,7 @@ involution $I$ of the working states, also at the borders. (B3): exactly `GGG`, 
 (B4): $\delta(G,v,G)=G$ for $v\ne G$. Strong reading unless stated.
 
 **Proposition 7.1 (computer-assisted, certified).** No five-state rule that satisfies (B2), for some involution $I$ of
-$\{L,G,A,B\}$, and (B1) synchronizes all lines of lengths $2,\dots,12$ in minimal time; this holds for the
+$\lbrace L,G,A,B\rbrace$, and (B1) synchronizes all lines of lengths $2,\dots,12$ in minimal time; this holds for the
 strong and for the weak reading of (B1). For $I$ the identity the lengths up to 11 do not suffice.
 
 *Proof.* The clauses of (B1) and (B2) are added to the formula "the lines $2,\dots,N$ are synchronized at
@@ -736,7 +739,7 @@ requires that the auxiliary state $A$ occurs before $B$ on the half-line, so all
 not one of each pair exchanged by renaming $A$ and $B$. The formulas are unsatisfiable for the following $N$
 and, where $N>2$, satisfiable for $N-1$ (CaDiCaL):
 
-| $I$ | $(L\,G)$ | $(L\,G)(A\,B)$ | $(G\,A)$ | $(L\,B)(G\,A)$ | $(G\,B)$ | $(L\,A)(G\,B)$ | $(L\,A)$ | $(L\,B)$ | $(A\,B)$ | identity |
+| $I$ | $(L\thinspace G)$ | $(L\thinspace G)(A\thinspace B)$ | $(G\thinspace A)$ | $(L\thinspace B)(G\thinspace A)$ | $(G\thinspace B)$ | $(L\thinspace A)(G\thinspace B)$ | $(L\thinspace A)$ | $(L\thinspace B)$ | $(A\thinspace B)$ | identity |
 |---|---|---|---|---|---|---|---|---|---|---|
 | (B1) strong: $N=$ | 2 | 2 | 3 | 3 | 5 | 5 | 9 | 9 | 10 | 12 |
 | (B1) weak: $N=$ | 3 | 3 | 6 | 6 | 7 | 6 | 10 | 10 | 10 | 12 |
@@ -756,7 +759,7 @@ Proposition 6.6 of the paper, in either reading of (B1).
 The other subsets, strong reading, `mcopy_inc.py` with 600 s per class on a loaded machine; "reached $N$"
 means that a rule for $2,\dots,N$ was found and the next length was not decided in the time:
 
-| conditions | $I$ = identity | $(A\,B)$ | $(L\,A)$ | $(L\,B)$ |
+| conditions | $I$ = identity | $(A\thinspace B)$ | $(L\thinspace A)$ | $(L\thinspace B)$ |
 |---|---|---|---|---|
 | (B1), (B2) (with or without (B3), (B4)) | refuted at 12 | at 10 | at 9 | at 9 |
 | (B2), (B3), (B4) | reached 11 | reached 10 | reached 10 | reached 9 |
@@ -776,8 +779,8 @@ This is the case left open at the end of Section 6.5 of the paper, where the rul
 that the lines up to 12 do not suffice for $I$ the identity.
 
 *Proof.* As in the paper, $I(G)=G$: otherwise $g=I(G)\ne G$, and (B2) for the neighbourhood $(G,g,G)$ with
-(B4) gives $\delta(g,G,g)=I(\delta(G,g,G))=I(G)=g$, against (B1w). So $I$ is the identity, $(A\,B)$, $(L\,A)$ or
-$(L\,B)$. For each of them let $F_I$ be the formula of
+(B4) gives $\delta(g,G,g)=I(\delta(G,g,G))=I(G)=g$, against (B1w). So $I$ is the identity, $(A\thinspace B)$, $(L\thinspace A)$ or
+$(L\thinspace B)$. For each of them let $F_I$ be the formula of
 `gcert.py 5 N --b1 --b3w --b4 --b2 I --b2nb --noghw --front1`, with $N=13$ for the identity and $N=10$
 otherwise: the lines $2,\dots,N$ are synchronized, with the clauses of (B1w), (B3w), (B4) and of (B2) for the
 64 neighbourhoods without a border, and with clauses that follow if the lines up to $N+2$ are synchronized as
@@ -787,8 +790,8 @@ cell $i\ge2$ of the half-line in state $G$ up to the anti-diagonal $2N-1$ (Lemma
 $N+2$). `gcert.py` searches the tree of half-lines: the transitions of the half-line are fixed one at a
 time in the order of the anti-diagonals; the values excluded at a node are `L` for a front cell and `G` for a
 cell $i\ge2$ (unit clauses of $F_I$) and `B` before `A` has been used (naming). The classes for the identity
-and for $(A\,B)$ are invariant under exchanging the names $A$ and $B$, and this exchange maps the class for
-$(L\,A)$ onto the class for $(L\,B)$; so a rule of one of the four classes that synchronizes $2,\dots,N+2$
+and for $(A\thinspace B)$ are invariant under exchanging the names $A$ and $B$, and this exchange maps the class for
+$(L\thinspace A)$ onto the class for $(L\thinspace B)$; so a rule of one of the four classes that synchronizes $2,\dots,N+2$
 gives, after renaming, a model of one of the four formulas in the tree that is searched. Every node is
 either split or closed by CaDiCaL 3.0.1 (at most 4 s) with an LRAT proof that `lrat-check` verified (answer
 `UNSATISFIABLE` and empty last lemma required):
@@ -796,9 +799,9 @@ either split or closed by CaDiCaL 3.0.1 (at most 4 s) with an LRAT proof that `l
 | $I$ | $N$ | variables, clauses of $F_I$ | SHA-256 of the clause lines | nodes split | nodes closed | CaDiCaL time on closed nodes | proofs |
 |---|---|---|---|---|---|---|---|
 | identity | 13 | 2608, 259,770 | `e827af0b...3a0ce0` | 1176 | 2550 | 5219 s | 34.5 GB |
-| $(A\,B)$ | 10 | 1536, 121,456 | `edeb38b1...2a70317` | 137 | 265 | 556 s | 2.7 GB |
-| $(L\,A)$ | 10 | 1536, 121,456 | `f3e68742...334f7f5` | 62 | 131 | 243 s | 1.1 GB |
-| $(L\,B)$ | 10 | 1536, 121,456 | `346a6003...4004d26` | 40 | 89 | 169 s | 0.9 GB |
+| $(A\thinspace B)$ | 10 | 1536, 121,456 | `edeb38b1...2a70317` | 137 | 265 | 556 s | 2.7 GB |
+| $(L\thinspace A)$ | 10 | 1536, 121,456 | `f3e68742...334f7f5` | 62 | 131 | 243 s | 1.1 GB |
+| $(L\thinspace B)$ | 10 | 1536, 121,456 | `346a6003...4004d26` | 40 | 89 | 169 s | 0.9 GB |
 
 The proofs were deleted after the check; `runs/yunes/yun_I_N.txt` lists for every closed node its cube and
 the SHA-256 digests of the cube formula ($F_I$ plus the units of the cube) and of the proof.
@@ -825,14 +828,14 @@ Nothing is assumed about firing, about $\delta(G,v,G)$ or about the neighbourhoo
 let $N^\ast_I$ be the largest $N$ such that some rule of the class for $I$ synchronizes all lines $2,\dots,N$.
 Then
 
-| $I$ | identity | $(A\,B)$ | $(L\,A)$, $(L\,B)$ | $(G\,A)$, $(G\,B)$, $(L\,A)(G\,B)$, $(L\,B)(G\,A)$ | $(L\,G)$, $(L\,G)(A\,B)$ |
+| $I$ | identity | $(A\thinspace B)$ | $(L\thinspace A)$, $(L\thinspace B)$ | $(G\thinspace A)$, $(G\thinspace B)$, $(L\thinspace A)(G\thinspace B)$, $(L\thinspace B)(G\thinspace A)$ | $(L\thinspace G)$, $(L\thinspace G)(A\thinspace B)$ |
 |---|---|---|---|---|---|
 | $N^\ast_I$ | 12 or 13 | 10 | 10 | 6 | 2 |
 
 *Proof.* The front. For any rule, the front cells $g_t:=C_\infty(t,t+1)$ satisfy $g_0=G$ and
 $g_{t+1}=\delta(g_t,L,L)$, because the two cells to the right of the front are quiescent. If $g_1,g_2,g_3$ are
-working states other than $L$, two of $g_0,\dots,g_3\in\{G,A,B\}$ are equal, so the sequence is periodic from
-there on with values in $\{G,A,B\}$: no front cell is $L$. If a rule synchronizes the lines $2,\dots,N+1$, then
+working states other than $L$, two of $g_0,\dots,g_3\in\lbrace G,A,B\rbrace$ are equal, so the sequence is periodic from
+there on with values in $\lbrace G,A,B\rbrace$: no front cell is $L$. If a rule synchronizes the lines $2,\dots,N+1$, then
 $g_t\ne L$ for $t\le N-2$ by Lemma 2.4 of the paper (the front cell $(n-2,n-1)$ for the lines $n$ and
 $n+1\le N+1$). So for $N\ge5$ all its front cells are working states other than $L$.
 
@@ -858,54 +861,54 @@ rule of the class for $I$, in whose half-line `B` does not occur before `A`, syn
 half-line is a path of the tree of the level $N_I'$ and passes through a node that was closed at some level
 $N\le N_I'$; the rule satisfies $F^I_N$ and the units of that cube, which is a contradiction.
 
-Exchanging the names $A$ and $B$ maps the class for $I$ onto the class for $(A\,B)\,I\,(A\,B)$. The identity,
-$(A\,B)$, $(L\,G)$ and $(L\,G)(A\,B)$ are fixed, and $(L\,A)\leftrightarrow(L\,B)$,
-$(G\,A)\leftrightarrow(G\,B)$, $(L\,A)(G\,B)\leftrightarrow(L\,B)(G\,A)$. So a rule of the class for $I$ is, after
+Exchanging the names $A$ and $B$ maps the class for $I$ onto the class for $(A\thinspace B)\thinspace I\thinspace(A\thinspace B)$. The identity,
+$(A\thinspace B)$, $(L\thinspace G)$ and $(L\thinspace G)(A\thinspace B)$ are fixed, and $(L\thinspace A)\leftrightarrow(L\thinspace B)$,
+$(G\thinspace A)\leftrightarrow(G\thinspace B)$, $(L\thinspace A)(G\thinspace B)\leftrightarrow(L\thinspace B)(G\thinspace A)$. So a rule of the class for $I$ is, after
 renaming if `B` occurs first, covered by the tree for $I$ or by the tree for its mirror, and the larger of the
-two last levels counts for both. The last levels are 13 for the identity, 11 for $(A\,B)$, and 10 and 11 for
-$(L\,A)$ and $(L\,B)$; this gives $N^\ast_I\le13$ for the identity and $N^\ast_I\le11$ for the other three.
+two last levels counts for both. The last levels are 13 for the identity, 11 for $(A\thinspace B)$, and 10 and 11 for
+$(L\thinspace A)$ and $(L\thinspace B)$; this gives $N^\ast_I\le13$ for the identity and $N^\ast_I\le11$ for the other three.
 
-The length 11. A rule of the class for $(A\,B)$ or $(L\,B)$ that synchronizes $2,\dots,11$ satisfies the
+The length 11. A rule of the class for $(A\thinspace B)$ or $(L\thinspace B)$ that synchronizes $2,\dots,11$ satisfies the
 formulas of the levels up to 10, so its half-line passes through a node that is closed at a level up to 10 or
-through one of the nodes that are satisfiable at the level 10: one node for $(A\,B)$
-(`*GL=G,GLL=A,*GA=G,GAL=B,*GB=G,ALL=B`) and two for $(L\,B)$ (`*GL=G,GLL=A,*GA=B` and
-`*GL=G,GLL=A,*GA=A,GAL=L,*AL=G`); the tree for $(L\,A)$ has none. For each of these three nodes the strict
+through one of the nodes that are satisfiable at the level 10: one node for $(A\thinspace B)$
+(`*GL=G,GLL=A,*GA=G,GAL=B,*GB=G,ALL=B`) and two for $(L\thinspace B)$ (`*GL=G,GLL=A,*GA=B` and
+`*GL=G,GLL=A,*GA=A,GAL=L,*AL=G`); the tree for $(L\thinspace A)$ has none. For each of these three nodes the strict
 formula of the lines $2,\dots,11$ with the units of the node
 (`mcopy.py 5 11 --nocopy --nosym --strict --b1 --b2 I --b2nb --set ...`) is unsatisfiable, with an LRAT proof
 that `lrat-check` and `cake_lpr` verified (`runs/b1b2/ws_AB_11_nodes.txt`, `ws_LB_11_nodes.txt`), and
 `gcover.py 5 10 --front1` on the lists of the levels up to 10 together with these nodes reports a complete case
-split for $(A\,B)$ (678 cubes) and for $(L\,B)$ (252 cubes), as it does for $(L\,A)$ without them (305 cubes).
+split for $(A\thinspace B)$ (678 cubes) and for $(L\thinspace B)$ (252 cubes), as it does for $(L\thinspace A)$ without them (305 cubes).
 So no rule of these classes synchronizes $2,\dots,11$, and $N^\ast_I\le10$. `nodecert.py 5 11 ... --b1 --b2 LB --b2nb --strict`, which builds the
-strict formula with the encoder of `gcert.py` instead of `mcopy.py`, refutes the two nodes of $(L\,B)$ as well
+strict formula with the encoder of `gcert.py` instead of `mcopy.py`, refutes the two nodes of $(L\thinspace B)$ as well
 (both checkers). As a further cross-check, Kissat refutes the
-strict formulas of the lines $2,\dots,11$ for $(L\,A)$ and for $(L\,B)$ as whole formulas (400 s and 376 s, no
-proof kept); for $(A\,B)$ it gave no answer in 800 s. The trees and their certificates (every proof was verified by
+strict formulas of the lines $2,\dots,11$ for $(L\thinspace A)$ and for $(L\thinspace B)$ as whole formulas (400 s and 376 s, no
+proof kept); for $(A\thinspace B)$ it gave no answer in 800 s. The trees and their certificates (every proof was verified by
 `lrat-check` and by `cake_lpr`; at the levels that are not listed the root is satisfiable):
 
 | $I$ | level | variables, clauses of $F^I_N$ | SHA-256 of the clause lines | nodes closed | split | satisfiable | CaDiCaL time on closed nodes | proofs |
 |---|---|---|---|---|---|---|---|---|
 | identity | 13 | 2608, 259,620 | `4c411838...cbfefe4` | 12,296 | 4213 | 0 | 20,727 s | 102.3 GB |
-| $(A\,B)$ | 10 | 1536, 121,369 | `dfa6f6a5...9436a59` | 677 | 258 | 1 | 1090 s | 4.62 GB |
-| $(A\,B)$ | 11 | 1840, 160,062 | `84672a30...a43d405` | 4 | 1 | 0 | 8 s | 0.03 GB |
-| $(L\,A)$ | 9 | 1280, 89,308 | `c2c2cb4f...10ce6f4` | 115 | 50 | 12 | 193 s | 0.79 GB |
-| $(L\,A)$ | 10 | 1536, 121,369 | `cd805cb5...e545e09` | 190 | 67 | 0 | 290 s | 1.25 GB |
-| $(L\,B)$ | 9 | 1280, 89,308 | `9bbde38c...373ce45` | 32 | 15 | 7 | 58 s | 0.25 GB |
-| $(L\,B)$ | 10 | 1536, 121,369 | `29797ea4...13a5fe1` | 218 | 81 | 2 | 382 s | 1.66 GB |
-| $(L\,B)$ | 11 | 1840, 160,062 | `e2b20c60...9021e0a` | 26 | 10 | 0 | 39 s | 0.18 GB |
-| $(G\,A)$ | 7 | 896, 42,750 | `814679a7...04ed256` | 1 (the root) | 0 | 0 | 0.2 s | 2 MB |
-| $(G\,B)$ | 7 | 896, 42,750 | `e3ab0f4a...dde197c` | 1 (the root) | 0 | 0 | 0.2 s | 2 MB |
-| $(L\,A)(G\,B)$ | 6 | 760, 27,111 | `afbb033f...b828039` | 1 (the root) | 0 | 0 | < 1 s | < 2 MB |
-| $(L\,B)(G\,A)$ | 6 | 760, 27,111 | `2c6f2cd5...a5eaf69` | 1 (the root) | 0 | 0 | < 1 s | < 2 MB |
-| $(L\,G)$ | 3 | 528, 3,566 | `fdfb6f9f...31c434a` | 1 (the root) | 0 | 0 | < 1 s | < 1 MB |
-| $(L\,G)(A\,B)$ | 3 | 528, 3,590 | `3a9b12ff...0a7a1b1` | 1 (the root) | 0 | 0 | < 1 s | < 1 MB |
+| $(A\thinspace B)$ | 10 | 1536, 121,369 | `dfa6f6a5...9436a59` | 677 | 258 | 1 | 1090 s | 4.62 GB |
+| $(A\thinspace B)$ | 11 | 1840, 160,062 | `84672a30...a43d405` | 4 | 1 | 0 | 8 s | 0.03 GB |
+| $(L\thinspace A)$ | 9 | 1280, 89,308 | `c2c2cb4f...10ce6f4` | 115 | 50 | 12 | 193 s | 0.79 GB |
+| $(L\thinspace A)$ | 10 | 1536, 121,369 | `cd805cb5...e545e09` | 190 | 67 | 0 | 290 s | 1.25 GB |
+| $(L\thinspace B)$ | 9 | 1280, 89,308 | `9bbde38c...373ce45` | 32 | 15 | 7 | 58 s | 0.25 GB |
+| $(L\thinspace B)$ | 10 | 1536, 121,369 | `29797ea4...13a5fe1` | 218 | 81 | 2 | 382 s | 1.66 GB |
+| $(L\thinspace B)$ | 11 | 1840, 160,062 | `e2b20c60...9021e0a` | 26 | 10 | 0 | 39 s | 0.18 GB |
+| $(G\thinspace A)$ | 7 | 896, 42,750 | `814679a7...04ed256` | 1 (the root) | 0 | 0 | 0.2 s | 2 MB |
+| $(G\thinspace B)$ | 7 | 896, 42,750 | `e3ab0f4a...dde197c` | 1 (the root) | 0 | 0 | 0.2 s | 2 MB |
+| $(L\thinspace A)(G\thinspace B)$ | 6 | 760, 27,111 | `afbb033f...b828039` | 1 (the root) | 0 | 0 | < 1 s | < 2 MB |
+| $(L\thinspace B)(G\thinspace A)$ | 6 | 760, 27,111 | `2c6f2cd5...a5eaf69` | 1 (the root) | 0 | 0 | < 1 s | < 2 MB |
+| $(L\thinspace G)$ | 3 | 528, 3,566 | `fdfb6f9f...31c434a` | 1 (the root) | 0 | 0 | < 1 s | < 1 MB |
+| $(L\thinspace G)(A\thinspace B)$ | 3 | 528, 3,590 | `3a9b12ff...0a7a1b1` | 1 (the root) | 0 | 0 | < 1 s | < 1 MB |
 
 The identity was searched at the level 13 only. `runs/b1b2/` holds the lists of the closed nodes with the
 digests of their cube formulas and proofs, and the summaries of all levels.
 
 For the six involutions that move $G$ the strict formulas decide $N^\ast_I$ at once
 (`mcopy.py 5 N --nocopy --nosym --strict --b1 --b2 I --b2nb`: the lines $2,\dots,N$ and the class, nothing
-else). For $(L\,G)$ and $(L\,G)(A\,B)$ the formula for $N=3$ is unsatisfiable, and for $(G\,A)$, $(G\,B)$,
-$(L\,A)(G\,B)$ and $(L\,B)(G\,A)$ the formula for $N=7$ is; each of the six refutations has an LRAT proof that
+else). For $(L\thinspace G)$ and $(L\thinspace G)(A\thinspace B)$ the formula for $N=3$ is unsatisfiable, and for $(G\thinspace A)$, $(G\thinspace B)$,
+$(L\thinspace A)(G\thinspace B)$ and $(L\thinspace B)(G\thinspace A)$ the formula for $N=7$ is; each of the six refutations has an LRAT proof that
 `lrat-check` and `cake_lpr` verified (`CERTIFICATES.txt`). The formulas for $N=2$ and $N=6$ are satisfiable, and
 the rules that the solver returns synchronize the lines 2 and $2,\dots,6$ (simulation). The lower bounds for
 the other four involutions are the rules named below. $\square$
@@ -913,8 +916,8 @@ the other four involutions are the rules named below. $\square$
 Proposition 7.3 contains Proposition 7.2, with the lengths up to 14 in place of 15 for the identity, and,
 with the lengths up to 14 in place of 12, the weak case of Proposition 7.1: in Proposition 6.6 of the paper the conditions (B3) and (B4) and the border part of (B2) can
 be dropped and (B1) can be read weakly. A satisfiable node carries a model of $F^I_N$, which is a rule of the
-class that synchronizes $2,\dots,N$. So the class for $(A\,B)$ has a rule for $2,\dots,10$ (and none for
-$2,\dots,11$), and the same holds for the class for $(L\,B)$, which is the class for $(L\,A)$ with the names
+class that synchronizes $2,\dots,N$. So the class for $(A\thinspace B)$ has a rule for $2,\dots,10$ (and none for
+$2,\dots,11$), and the same holds for the class for $(L\thinspace B)$, which is the class for $(L\thinspace A)$ with the names
 exchanged: `rules/b1w_b2nb_AB_2-10.txt` and `rules/b1w_b2nb_LB_2-10.txt` (found by `mcopy.py`; conditions
 checked on the tables by `check_balzer.py`; each synchronizes exactly the lines $2,\dots,10$ among
 $2,\dots,60$). The second of them does not fire from `GGG`, so (B3) does not follow from these conditions.
@@ -923,42 +926,42 @@ $2,\dots,N$ is 12 or 13.
 
 **Proposition 7.4 (a stable state that is not the initial state; computer-assisted, certified).** Let the
 first cell start in the state $A$ and let $G$ be another working state, which need not occur in the initial
-configuration: the lines are $A\,L\cdots L$, and the conditions are (B1) in the weak reading for $G$ and (B2)
-for the neighbourhoods without a border, for an involution $I$ of $\{L,G,A,B\}$. Let $N^\ast_I$ be the largest
+configuration: the lines are $A\thinspace L\cdots L$, and the conditions are (B1) in the weak reading for $G$ and (B2)
+for the neighbourhoods without a border, for an involution $I$ of $\lbrace L,G,A,B\rbrace$. Let $N^\ast_I$ be the largest
 $N$ such that some five-state rule of this class synchronizes all lines $2,\dots,N$. Then
 
-| $I$ | $(A\,B)$, $(L\,A)$, $(L\,B)$ | $(G\,A)$, $(G\,B)$, $(L\,A)(G\,B)$, $(L\,B)(G\,A)$ | $(L\,G)$, $(L\,G)(A\,B)$ | identity |
+| $I$ | $(A\thinspace B)$, $(L\thinspace A)$, $(L\thinspace B)$ | $(G\thinspace A)$, $(G\thinspace B)$, $(L\thinspace A)(G\thinspace B)$, $(L\thinspace B)(G\thinspace A)$ | $(L\thinspace G)$, $(L\thinspace G)(A\thinspace B)$ | identity |
 |---|---|---|---|---|
 | $N^\ast_I$ | 10 | 6 | 2 | at least 11; not decided |
 
 *Proof.* As for Proposition 7.3, with `gchain.py ... --init A`. In this class the four working states are
 distinguished (quiescent, initial, stable, the fourth), so no names are exchanged and the ten involutions are
-ten classes; the remark on the front holds with $g_0=A$. For $(A\,B)$, $(L\,A)$ and $(L\,B)$ the trees close at
+ten classes; the remark on the front holds with $g_0=A$. For $(A\thinspace B)$, $(L\thinspace A)$ and $(L\thinspace B)$ the trees close at
 the level 11 (`gcover.py 5 11 ... --front1 --init A`: complete case splits with 821, 443 and 431 cubes), so
 $N^\ast_I\le11$; the nodes that are satisfiable at the level 10 (one, two and one) are refuted for the strict
 formula of the lines $2,\dots,11$ (`nodecert.py 5 11 ... --strict --init A`), and with them the case splits of
 the level 10 are complete (815, 441 and 431 cubes), so $N^\ast_I\le10$; a satisfiable node of the level 10
 carries a rule for $2,\dots,10$. For the six involutions that move $G$ the strict formulas of the root decide:
-unsatisfiable for $N=3$ and satisfiable for $N=2$ for $(L\,G)$ and $(L\,G)(A\,B)$, unsatisfiable for $N=7$ and
+unsatisfiable for $N=3$ and satisfiable for $N=2$ for $(L\thinspace G)$ and $(L\thinspace G)(A\thinspace B)$, unsatisfiable for $N=7$ and
 satisfiable for $N=6$ for the other four (`runs/b1b2A/strict_roots.txt`). Every refutation has an LRAT proof
 verified by `lrat-check` and `cake_lpr`. For the identity the level 10 has 4597 closed and 111 satisfiable
 nodes; the level 11 is not finished (1033 closed, 355 split and three satisfiable nodes so far). At each of the
 three satisfiable nodes of the level 11 the strict formula of the lines $2,\dots,11$ has a model
 (`node_model.py 5 11 ... --b1 --b2 id --b2nb --strict --init A`), and the three tables satisfy (B1) weak for $G$
-and (B2) without borders and synchronize the lines $A\,L\cdots L$ of lengths $2,\dots,11$ (the checks of
+and (B2) without borders and synchronize the lines $A\thinspace L\cdots L$ of lengths $2,\dots,11$ (the checks of
 `node_model.py`, which do not use the encoder); one of them is `rules/stableA_b1w_b2nb_id_2-11.txt`, which
 synchronizes exactly $2,\dots,11$ among $2,\dots,60$. $\square$
 
 | $I$ | level | variables, clauses | SHA-256 of the clause lines | nodes closed | split | satisfiable | CaDiCaL time on closed nodes | proofs |
 |---|---|---|---|---|---|---|---|---|
-| $(A\,B)$ | 9 | 1280, 89,308 | `1c280f94...76fd4e9` | 414 | 160 | 23 | 625 s | 2.53 GB |
-| $(A\,B)$ | 10 | 1536, 121,369 | `d49c0009...0a2e94c` | 400 | 134 | 1 | 669 s | 2.78 GB |
-| $(A\,B)$ | 11 | 1840, 160,062 | `24f3fe8e...6b7e0d6` | 7 | 2 | 0 | 14 s | 0.06 GB |
-| $(L\,A)$ | 9 | 1280, 89,308 | `d1fdd049...9363982` | 121 | 45 | 10 | 201 s | 0.86 GB |
-| $(L\,A)$ | 10 | 1536, 121,369 | `406fac32...083fac9` | 318 | 114 | 2 | 465 s | 2.11 GB |
-| $(L\,A)$ | 11 | 1840, 160,062 | `80b98d5f...3ab5fdf` | 4 | 1 | 0 | 9 s | 0.04 GB |
-| $(L\,B)$ | 10 | 1536, 121,369 | `893e40e2...c62dc46` | 430 | 156 | 1 | 688 s | 2.96 GB |
-| $(L\,B)$ | 11 | 1840, 160,062 | `2d2aefe2...9323792` | 1 | 0 | 0 | 1 s | 0.01 GB |
+| $(A\thinspace B)$ | 9 | 1280, 89,308 | `1c280f94...76fd4e9` | 414 | 160 | 23 | 625 s | 2.53 GB |
+| $(A\thinspace B)$ | 10 | 1536, 121,369 | `d49c0009...0a2e94c` | 400 | 134 | 1 | 669 s | 2.78 GB |
+| $(A\thinspace B)$ | 11 | 1840, 160,062 | `24f3fe8e...6b7e0d6` | 7 | 2 | 0 | 14 s | 0.06 GB |
+| $(L\thinspace A)$ | 9 | 1280, 89,308 | `d1fdd049...9363982` | 121 | 45 | 10 | 201 s | 0.86 GB |
+| $(L\thinspace A)$ | 10 | 1536, 121,369 | `406fac32...083fac9` | 318 | 114 | 2 | 465 s | 2.11 GB |
+| $(L\thinspace A)$ | 11 | 1840, 160,062 | `80b98d5f...3ab5fdf` | 4 | 1 | 0 | 9 s | 0.04 GB |
+| $(L\thinspace B)$ | 10 | 1536, 121,369 | `893e40e2...c62dc46` | 430 | 156 | 1 | 688 s | 2.96 GB |
+| $(L\thinspace B)$ | 11 | 1840, 160,062 | `2d2aefe2...9323792` | 1 | 0 | 0 | 1 s | 0.01 GB |
 
 So for the nine involutions other than the identity it makes no difference for the maximum whether the stable
 state is the initial state of the general or another state: the values 10, 6 and 2 are those of
@@ -989,7 +992,7 @@ or 6.
 $Y-s\le(k-1)^{2s}\ell-1$: the bound is not attained. (The proof is written out for all $\ell$ in
 `notes/stable_general.pdf`, last section; here it is given for $\ell=1$.)
 
-*Proof for $\ell=1$.* Put $q=k-1$ (even), $m=2s\ge4$, and suppose $Y-s=q^m$. In the notation of the proof of Lemma 4.1 the
+*Proof for* $\ell=1$. Put $q=k-1$ (even), $m=2s\ge4$, and suppose $Y-s=q^m$. In the notation of the proof of Lemma 4.1 the
 band vectors $X_j=\mathbf u(Y-j)\in W^m$, $0\le j<q^m$, are pairwise distinct, so they are all of $W^m$, and
 $X_{j+1}=\Gamma_0(X_j)$, where the component $c$ of $\Gamma_0(X)$ depends on the components $1,\dots,c$ of
 $X$ only (the inputs are constant).
@@ -1009,7 +1012,7 @@ the last one, so all $g_\varphi$ are permutations of $W$.
 (4) Let $G$ be the product of the $g_\varphi$ over one period. The components $m$ of
 $X_0,X_{q^{m-1}},X_{2q^{m-1}},\dots$ are $q$ distinct values and each is the image of the previous one under
 $G$, so $G$ is a cycle of length $q$, an odd permutation because $q$ is even. But by (3) the sign of $G$ is
-$\prod_{(\alpha,\beta)}\operatorname{sgn}(\delta(\alpha,\beta,\cdot))^{q^{m-3}}=1$, because $q^{m-3}$ is even.
+$\prod_{(\alpha,\beta)}\mathrm{sgn}(\delta(\alpha,\beta,\cdot))^{q^{m-3}}=1$, because $q^{m-3}$ is even.
 $\square$
 
 So for five states the bound $(k-1)^{2s}\ell$ is sharp for $s=1$, $\ell=1$, and it is not attained for $s\ge2$. The
@@ -1038,11 +1041,11 @@ No descent ended in a model unless stated.
 | (B1) weak, (B3) weak (`--b1 --b3w --noghw`) | 2..14 | $1.3\cdot10^7$ | $0.4\cdot10^7$ |
 | (B1) weak, (B3) weak, (B4) | 2..14 | $9\cdot10^7$ | $5\cdot10^7$ |
 | Yunès's form, $I$ identity (Proposition 7.2) | 2..13; 2..14 | $2.4\cdot10^4$; $2.2\cdot10^4$ | $0.5\cdot10^4$ |
-| Yunès's form, $I=(A\,B)$ | 2..11 | $1.9\cdot10^3$ | $0.3\cdot10^3$ |
+| Yunès's form, $I=(A\thinspace B)$ | 2..11 | $1.9\cdot10^3$ | $0.3\cdot10^3$ |
 | (B1) weak alone (`--b1`) | 2..13 | $8\cdot10^7$, some descents end in a rule | $4\cdot10^7$ |
 | (B2) alone, $I$ identity | 2..12; 2..13 | $5\cdot10^8$; $9\cdot10^8$ | $3\cdot10^8$ |
-| (B2) alone, $I=(A\,B)$ | 2..12 | $2.7\cdot10^6$ | $1.2\cdot10^6$ |
-| (B2) alone, $I=(L\,A)$ | 2..12 | $7.9\cdot10^5$ | $3.0\cdot10^5$ |
+| (B2) alone, $I=(A\thinspace B)$ | 2..12 | $2.7\cdot10^6$ | $1.2\cdot10^6$ |
+| (B2) alone, $I=(L\thinspace A)$ | 2..12 | $7.9\cdot10^5$ | $3.0\cdot10^5$ |
 | (B3) strong alone (`--b3`) | 2..13 | $1.6\cdot10^{15}$ | $0.8\cdot10^{15}$ |
 | (B3) strong, first cell `G` from time 2 on (as in Mazoyer's solution) | 2..13 | $8\cdot10^{13}$ | $3\cdot10^{13}$ |
 | first cell `G` from time 1 on | 2..13 | $9\cdot10^{12}$ | $5\cdot10^{12}$ |
@@ -1053,20 +1056,20 @@ No descent ended in a model unless stated.
 The tree of Proposition 7.2 had 3726 nodes in `gcert.py` (4 s per node instead of 3000 conflicts), and it
 took 93 minutes with two processes on a machine that was running six processes on four cores. On this
 machine a class is within reach of the tree search up to some $10^6$ to $10^7$ estimated nodes; this includes
-the classes with a stable general and the image condition for $(A\,B)$ or $(L\,A)$, but neither the image
+the classes with a stable general and the image condition for $(A\thinspace B)$ or $(L\thinspace A)$, but neither the image
 condition for the identity, nor a firing condition alone, nor the open problem.
 
 **Yunès's form, identity (15 November).** `gcert.py 5 13 --b1 --b3w --b4 --b2 id --b2nb --noghw --front1 --tlim 4
 --workers 2`: 5552 s, 2550 certified leaves, 1176 splits, no node left open, no model; 5219 s of CaDiCaL
 time on the leaves; cubes of 4 to 12 transitions (most have 8 or 9).
 
-**Yunès's form, the other involutions, and second checks (15 November).** `gcert.py 5 10 ...` for $(L\,A)$,
-$(L\,B)$, $(A\,B)$: 278 s, 185 s and 616 s; no node left open, no model. `gcert.py ... --recheck` on the three
+**Yunès's form, the other involutions, and second checks (15 November).** `gcert.py 5 10 ...` for $(L\thinspace A)$,
+$(L\thinspace B)$, $(A\thinspace B)$: 278 s, 185 s and 616 s; no node left open, no model. `gcert.py ... --recheck` on the three
 files: every cube formula is rebuilt with the same SHA-256 digest, CaDiCaL produces the same proof (same
 digest) for each of the 131, 89 and 265 cubes, and `lrat-check` and the verified checker `cake_lpr` accept all
 of them (299 s, 244 s, 795 s). The recheck of the 2550 cubes for the identity ended on 16 November after 44,796 s (one process at low priority): every formula and every proof has the recorded digest, and both checkers accept all 2550. Independently of the
 tree, Kissat refutes each of the three formulas $F_I$, written by `writef.py`, as a whole (no proof kept):
-$(L\,B)$ 216 s, $(L\,A)$ 220 s, $(A\,B)$ 664 s; for the identity ($N=13$) Kissat gave no answer in 20,000 s (below).
+$(L\thinspace B)$ 216 s, $(L\thinspace A)$ 220 s, $(A\thinspace B)$ 664 s; for the identity ($N=13$) Kissat gave no answer in 20,000 s (below).
 
 **Weak (B1) with (B2) without borders, identity (15 to 16 November).** `gcert.py 5 13 --b1 --b2 id --b2nb --front1`
 (no (B3), no (B4), no wall lemma): the tree closes with 12,296 nodes closed and 4213 split, no node open and
@@ -1105,15 +1108,15 @@ for $2,\dots,13$ with (B3) in which exactly one of the 21 entries is not `G`, na
 (`rules/almost_stable_GGL_2-13.txt`; it synchronizes exactly $2,\dots,13$ among $2,\dots,60$). This is one of the
 entries in which Mazoyer's solution leaves `G` as well. The class "all entries `G` except $\delta(G,G,L)$" is
 estimated at $3\cdot10^5$ nodes for the lines up to 14 (10 random descents, standard error $0.9\cdot10^5$),
-the size of the class of Theorem 6.4, so it can be searched completely; a first pass is running. The class
-"$\delta(x,G,y)=G$ unless $y=L$" is much larger: $7\cdot10^6$ after 10 descents and $5\cdot10^8$ after 20 (one deep
+the size of the class of Theorem 6.4, so it can be searched completely; a first pass is running. The class with
+$\delta(x,G,y)=G$ unless $y=L$ is much larger: $7\cdot10^6$ after 10 descents and $5\cdot10^8$ after 20 (one deep
 descent), and with $\delta(L,G,y)$ free as well $8\cdot10^9$. The neighbourhoods of the three rules of
 Theorem 6.4 in the unrestricted class: no rule for $2,\dots,15$ differs from one of them in at most 6 of the
 transitions that it uses (`near2.py`, Kissat, 28 s to 453 s per formula; distance 8 was not decided in 2300 s).
 
 **Six states with a stable general (16 November, solver answers).** By Theorem 6.4 a minimal-time solution
 with a stable general needs at least six states. Mazoyer's six-state solution does not satisfy (B1): of the 22
-entries $\delta(x,G,y)$, $x,y$ not both in $\{G,\ast\}$, that its lines of lengths $3,\dots,300$ use, seven differ from
+entries $\delta(x,G,y)$, $x,y$ not both in $\lbrace G,\ast\rbrace$, that its lines of lengths $3,\dots,300$ use, seven differ from
 $G$, namely those for $(\ast,G,L)$, $(A,G,L)$, $(B,G,L)$, $(C,G,L)$, $(G,G,L)$, $(C,G,\ast)$ and $(C,G,G)$; it fires
 from `GGG`, `*GG` and `GG*` only. We have not checked (B1) on the
 solutions of Balzer (eight states) and Gerken (seven states), so we do not know the least number of states of
@@ -1124,18 +1127,18 @@ $2,\dots,16$ in 1400 s. The rule for $2,\dots,14$ (`rules/k6_stable_general_2-14
 these lengths among $2,\dots,80$. With all four of Balzer's conditions ((B1) strong, (B2) with borders for
 the identity, (B3), (B4)) the incremental solver `mcopy_inc.py` finds rules up to $2,\dots,12$ within 48 s
 (`rules/k6_balzer_conditions_2-12.txt`, exactly these lengths among $2,\dots,80$); with (B1) strong and (B2)
-alone it reaches $2,\dots,12$ after 72 s for the identity and 200 s for $(A\,B)$. The runs were stopped there;
+alone it reaches $2,\dots,12$ after 72 s for the identity and 200 s for $(A\thinspace B)$. The runs were stopped there;
 none of these rules synchronizes a longer line, and nothing is claimed about six states.
 
 **A stable firing state that is not the initial state (16 November, in progress; solver answers).** Theorem 6.4
 is about the state `G` in which the first cell starts. A rule can also have a stable state from which it fires
-that is not the initial state: the lines are $A\,L\cdots L$, and $G$ is another working state with (B1) in the
+that is not the initial state: the lines are $A\thinspace L\cdots L$, and $G$ is another working state with (B1) in the
 strong reading such that exactly `GGG`, `*GG` and `GG*` give `F`. (For the initial state the second condition
 follows from the first, Lemma 6.1; here it is an assumption, because a line need not contain `G` at all.) Call
 this class $\mathcal A$. The line of length 2 forces $\delta(\ast,A,L)=\delta(A,L,\ast)=G$, so the first cell is
 `G` from time 1 on; the wall lemma holds for the cells $i\ge2$ with the same proof, which does not use the first
 cell, and so do the gap bounds. The formula and the tree are those of Theorem 6.4 with the initial row
-$A\,L\cdots$ (`gsat.py 5 N --b1s --b3 --nogh --wimp --wgap --front1 --init A`); the four working states have
+$A\thinspace L\cdots$ (`gsat.py 5 N --b1s --b3 --nogh --wimp --wgap --front1 --init A`); the four working states have
 four different roles, so there is no naming rule. Together with Theorem 6.4 a bound for $\mathcal A$ gives the
 statement without reference to the initial state: no five-state solution has a stable state from which alone
 it fires.
@@ -1154,7 +1157,7 @@ $\delta(e)\ne A$ for all $e$), is estimated at $2.7\cdot10^6$ nodes at the level
 **Conditions that do not prune (16 November, solver answers).** A minimal-time solution satisfies more than
 the synchronization of the lines $2,\dots,N$, and three such conditions were tried as cheap substitutes for long
 lines; each of them is satisfiable within seconds and so excludes nothing. (1) Single long lines: with four
-states there are rules that synchronize the lines 2, 3 and $e$ for each $e\in\{9,10,11,12\}$ (`mcopy.py 4 3
+states there are rules that synchronize the lines 2, 3 and $e$ for each $e\in\lbrace 9,10,11,12\rbrace$ (`mcopy.py 4 3
 --nocopy --extra e`, 0.2 s to 65 s), although no four-state rule synchronizes $2,\dots,9$; a rule can be tuned to
 one long line. (2) Chains (`--chains N3 C`: for every $n\le N_3$ the first $C$ anti-diagonals after the
 reflection contain no `F` except that the cells $1,\dots,C$ fire at the time $2n-2$, and the return chain
@@ -1187,14 +1190,14 @@ estimated at $4\cdot10^6$ nodes (standard error $2.4\cdot10^6$). Not pursued.
 **Stable generals, nodes with a complete half-line (15 November).** `certtree.py` splits a node that CaDiCaL does
 not refute in 4 s; a node whose 12 to 15 transitions already determine the whole half-line up to the
 anti-diagonal 27 cannot be split. Three such nodes occurred so far (half-lines of low complexity, one of them
-a Sierpinski-like pattern over $\{L,B\}$ to the right of the constant cells `GAAB`); each is refuted and
+a Sierpinski-like pattern over $\lbrace L,B\rbrace$ to the right of the constant cells `GAAB`); each is refuted and
 certified in 6 to 7 s with a longer limit (`cert/g14_parts_open.txt`). The 36 top nodes and these three
 were verified again with `cake_lpr` (`recheck_ct.py`), with the recorded digests. Without (B1): (B3w), (B4)
 and (B2) without borders for the identity are estimated at $1.7\cdot10^9$ nodes at $N=13$, so the stable
 general is what makes the image classes small.
 
 **One condition of Yunès's form dropped (15 November, estimates).** Without (B4): $2.1\cdot10^4$ nodes at
-$N=13$ and $2.2\cdot10^4$ at $N=14$ for the identity, $2.1\cdot10^3$ at $N=11$ for $(A\,B)$. Without (B3) and
+$N=13$ and $2.2\cdot10^4$ at $N=14$ for the identity, $2.1\cdot10^3$ at $N=11$ for $(A\thinspace B)$. Without (B3) and
 (B4), that is (B1w) and (B2) without borders only: $3.9\cdot10^4$ nodes at $N=13$ for the identity; with (B4)
 but without (B3): $3.6\cdot10^4$. So the tree is small because of the image condition; (B3) and (B4) hardly
 matter. With (B4) and (B3) strong but without the image condition the weak class is estimated at
@@ -1285,7 +1288,7 @@ So the depth that sampling reaches measures the number of rules, not the existen
 $C\ge2$ let $U_C$ be the set of the transitions that $R$ uses on the lines $2,\dots,C$. `lns.py R N --core C
 --dist D` solves the formula
 
-$$\text{the lines } 2,\dots,N \text{ are synchronized}\quad\wedge\quad \#\{e\in U_C:\ \delta(e)\ne R(e)\}\le D ,$$
+$$\text{the lines } 2,\dots,N \text{ are synchronized}\quad\wedge\quad \lvert\lbrace e\in U_C:\ \delta(e)\ne R(e)\rbrace\rvert\le D ,$$
 
 in which the transitions outside $U_C$ are free (the first part is the formula of `mcopy.py` with
 `strict=True`, here with the condition that the rule fires from `GGG`, `*GG`, `GG*` only; the second part is a
@@ -1314,7 +1317,8 @@ are negative: unsatisfiable for $D\le4$ with $C=16,\dots,21$, for $D\le3$ with $
 $C=12,13$, for $D\le1$ with $C=9,10,11$ and for $D=0$ with $C=8$; the next $D$ is not decided in each case, and
 neither is $D=0$ for $C=6,7$. In particular no choice of the transitions that the lines $2,\dots,21$ do not use
 synchronizes the line 22. With four times the budget there was still no model for $C\ge8$. Section 11
-continues with a complete case split of these neighbourhoods.
+continues with a complete case split of these neighbourhoods, and Section 14 searches without a solver all rules
+that differ from the new rule in at most eight of its listed entries.
 
 Status: the rules are checked by simulation; the counts are estimates; the unsatisfiability statements of this
 section are solver answers without proofs. Nothing here is a proof. These rules are rules for an initial segment
@@ -1325,8 +1329,8 @@ of lengths, and Section 11 shows that they are not restrictions of a solution.
 The half-line $C_\infty$ of a rule is the diagram of the line that is infinite to the right; the line of length
 $n$ agrees with it on the cells with $t+i\le2n-2$ (agreement lemma of the paper). The set of the neighbourhoods
 that the half-line uses is the *germ* of the rule (Section 6.4 of the paper). Two results of the paper speak
-about the half-line of a solution alone: it is not periodic in time and in space on a wedge $\{(t,i):s\le
-i\le\alpha t\}$ at the left border (Theorem 4.2), and, in finite form, if the two anti-diagonals $t+i=2n-2$ and
+about the half-line of a solution alone: it is not periodic in time and in space on a wedge $\lbrace (t,i):s\le
+i\le\alpha t\rbrace$ at the left border (Theorem 4.2), and, in finite form, if the two anti-diagonals $t+i=2n-2$ and
 $t+i=2n-3$ are $\ell$-periodic from the cell $s$ to the cell $Y$ with $Y-s>(k-1)^{2s}\ell$, then the line $n$ is
 not synchronized (Lemma 4.1). `germstat.py` computes the half-line of a rule as far as the listed transitions
 determine it and looks for such a wedge; `leftbar.py` looks for the least $n$ to which the lemma applies.
@@ -1462,8 +1466,8 @@ VERIFIED by `lrat-check` and by the verified checker `cake_lpr`); the other 133 
 checked by two programs.
 
 **The two remaining germs.** Both germs determine the half-line on every cell that was simulated ($t+i\le10000$), and
-both half-lines look chaotic: triangles of random sizes, over $\{\mathsf L,\mathsf A,\mathsf G\}$ and
-$\{\mathsf L,\mathsf A,\mathsf B\}$, with no periodic stretch for Lemma 4.1 ($s\le3$, $\ell\le24$) and no pumping
+both half-lines look chaotic: triangles of random sizes, over $\lbrace \mathsf L,\mathsf A,\mathsf G\rbrace$ and
+$\lbrace \mathsf L,\mathsf A,\mathsf B\rbrace$, with no periodic stretch for Lemma 4.1 ($s\le3$, $\ell\le24$) and no pumping
 failure for $n<n'\le800$. So only the lines can exclude them. With the half-line fixed, the formula for the lines
 $2,\dots,15$ (`gfix.py GERM 5 full:2-15`) has 2,635 variables and 79 free transitions. It is not decided by Kissat in
 10 minutes for either germ, nor by Kissat in 30 minutes with the right-end cones, the first 11 rows and the first 3
@@ -1484,98 +1488,23 @@ of the 34 (27 satisfiable, 1 not decided with $10^6$ conflicts); the lines $2,\d
 
 ## 13. The line 15 under $\delta_{14}$ and the lines of shorter lengths
 
-$\delta_{14}$ (Table 4 of the paper) synchronizes the lines $2,\dots,14$; on the line 15 the cells 13, 14 and 15 are
-`F` at time 22 instead of 28. How much of this failure do the shorter lines already decide? A reader of the preprint
-observed that the line 15 uses 47 neighbourhoods up to time 22 and that 11 and 14 are the only two lengths whose lines
-use all of them. This section proves that, and then asks which of the shorter lines exclude the length 15 altogether.
+Which of the lines $2,\dots,14$ of $\delta_{14}$ (Table 4 of the paper) already exclude the length 15? The line 14 does so
+alone: no five-state rule with the same line 14 synchronizes the line 15. No shorter line does so alone.
 
-```
-cd src
-python3 traces15.py                 # every number of this section; no solver, under a second
-gcc -O2 -o fsdfs fsdfs.c -lm && python3 traces15.py --fsdfs ./fsdfs     # the searches again, by a second program
-python3 traces15_sat.py             # writes runs/traces15/witnesses.txt (PySAT)
-```
+Full text: [README2.md, Section 13](README2.md#13-the-line-15-under-delta_14-and-the-lines-of-shorter-lengths).
 
-**Traces.** For $2\le n\le14$ let $U_n$ be the set of neighbourhoods that the line $n$ of $\delta_{14}$ reads up to its
-firing time, that is, of the triples $(C_n(t,i-1),C_n(t,i),C_n(t,i+1))$ with $1\le i\le n$ and $0\le t\le2n-3$. Let $V$
-be the same set for the line 15 with $0\le t\le21$. For a set $K$ of lengths in $2,\dots,14$ let
+## 14. Changing entries of the rule for $2,\dots,21$
 
-$$U_K:=\{\texttt{LLL},\texttt{LL*}\}\cup\bigcup_{n\in K}U_n .$$
+No five-state rule that differs from the rule for $2,\dots,21$ (Section 10) in at most eight of its 73 listed entries
+synchronizes $2,\dots,22$. With at most four changes, every rule for $2,\dots,10$ still has the periodic pattern at the left
+border, as far as these lines show it.
 
-The first two neighbourhoods are included because every rule has the value `L` there.
+Full text: [README2.md, Section 14](README2.md#14-changing-entries-of-the-rule-for-2dots21).
 
-> **Lemma 13.1.** Let $\delta'$ be a five-state rule.
-> (a) $\delta'$ has the same lines as $\delta_{14}$ on all lengths in $K$ if and only if $\delta'=\delta_{14}$ on $U_K$.
-> (b) If $V\subseteq U_K$, then every such $\delta'$ has the same line 15 as $\delta_{14}$ up to time 22, with `F` in
-> the cells 13, 14 and 15. If $V\not\subseteq U_K$, then some such $\delta'$ has a different line 15 up to time 22.
+## 15. Keeping the lines $2,\dots,8$ of a rule and leaving the pattern
 
-Proof. (a) Suppose that $\delta'=\delta_{14}$ on $U_K$, and let $n\in K$. The two lines of length $n$ are equal at time
-0. If they are equal at a time $t\le2n-3$, then they have the same neighbourhoods at time $t$. These lie in $U_n$, so
-both rules give the same states at time $t+1$. By induction the lines are equal up to time $2n-2$. Conversely, suppose
-that the lines are equal for all $n\in K$, and let $x\in U_n$ with $n\in K$. Then $x$ is the neighbourhood of a cell
-$(t,i)$ with $t\le2n-3$ in both lines, so $\delta'(x)=C_n(t+1,i)=\delta_{14}(x)$. On `LLL` and `LL*` both rules have
-the value `L`.
+This section keeps the first lines of one rule and looks for rules that leave this pattern early. With the lines
+$2,\dots,8$ kept, 838 of them synchronize $2,\dots,10$ and none synchronizes $2,\dots,11$. With only the lines $2,\dots,7$
+kept, three synchronize $2,\dots,13$ and none synchronizes $2,\dots,14$.
 
-(b) If $V\subseteq U_K$, then $\delta'=\delta_{14}$ on $V$ by (a), and the induction of (a), for the line 15 and the times
-$t\le21$, shows that the two lines 15 are equal up to time 22. If $V\not\subseteq U_K$, choose $x\in V\setminus U_K$ and
-let $\delta'$ be the rule that differs from $\delta_{14}$ only in its value at $x$. This is a rule, since $x$ is neither
-`LLL` nor `LL*`, and by (a) it has the same lines on $K$. Let $t$ be the first time at which the line 15 of
-$\delta_{14}$ reads $x$, and $(t,i)$ a cell where it does. Up to time $t$ the two lines 15 are equal, because no earlier
-step reads $x$. At the cell $(t+1,i)$, with $t+1\le22$, they differ, because $\delta'(x)\ne\delta_{14}(x)$. $\square$
-
-> **Observation 13.2.** $V$ has 47 elements, and $\{a,b\}=\{11,14\}$ is the only pair with $2\le a<b\le14$ and
-> $V\subseteq U_{\{a,b\}}$. No single length has this property.
-
-Proof. The sets $U_n$ and $V$ are finite and computed by simulation. The following facts about them can be checked by hand.
-Of the sets $U_2,\dots,U_{14}$,
-
-- only $U_{14}$ contains `BGG`, which is in $V$; so the pair contains 14;
-- only $U_{11}$ and $U_{12}$ contain `BGL`, which is in $V$; so the other length is 11 or 12;
-- neither $U_{12}$ nor $U_{14}$ contains `BG*`, which is in $V$; so the other length is not 12.
-
-This leaves $\{11,14\}$. Conversely, $V\setminus U_{11}$ has four elements, and all of them are in $U_{14}$:
-
-| neighbourhood, value | first cell $(t,i)$ of the line 15 | first cell $(t,i)$ of the line 14 |
-|---|---|---|
-| `BLA`, `A` | $(18,10)$ | $(16,10)$ |
-| `ABG`, `B` | $(19,11)$ | $(21,11)$ |
-| `BGG`, `G` | $(19,12)$ | $(19,10)$ |
-| `GGA`, `G` | $(19,13)$ | $(23,12)$ |
-
-$\square$
-
-By Lemma 13.1, every five-state rule with the same lines 11 and 14 as $\delta_{14}$ also has the same line 15 up to time
-22 and fails there, and $\{11,14\}$ is the only pair of lengths that decides the line 15 up to this time.
-
-*Counting.* The number 47 includes `LLL`, which the complexity $c_M$ of the paper leaves out; without it there are 46,
-and the pair is the same. It also includes 11 neighbourhoods with a border. They matter: for the 36 others alone,
-$\{12,14\}$ would be a second pair.
-
-**Which lengths exclude the length 15?** A rule with other lines can fail on the line 15 in another way. Say that $K$
-*excludes* the length 15 if no five-state rule with the same lines as $\delta_{14}$ on the lengths in $K$ synchronizes
-the line 15 at time 28.
-
-> **Observation 13.3.** (a) The length 14 alone excludes the length 15. So does every pair that contains 14.
-> (b) A pair in $2,\dots,13$ excludes the length 15 if and only if it is one of
-> $\{6,11\}$, $\{6,13\}$, $\{7,12\}$, $\{8,11\}$, $\{8,13\}$, $\{9,11\}$, $\{9,12\}$, $\{10,11\}$, $\{10,12\}$, $\{10,13\}$,
-> $\{11,12\}$, $\{11,13\}$, $\{12,13\}$.
-> So 25 of the 78 pairs in $2,\dots,14$ exclude it and 53 do not. No single length in $2,\dots,13$ excludes it.
-
-Status: exhaustive enumeration without a solver. By Lemma 13.1 (a) the condition on $K$ fixes the entries of the rule on
-$U_K$ and leaves all others free. The program simulates the line 15 and branches over the values of a free entry when
-it is first read. For $K=\{14\}$ there are 5083 failed branches and no solution. `fsdfs.c` repeats all 26 searches with the
-same result, and for five larger sets $K$ that do not exclude the length 15 both programs find the same numbers of rules
-(5, 38, 4, 4 and 1). For the 53 pairs, eight rules in `runs/traces15/witnesses.txt` suffice: each synchronizes the line
-15 and has the same lines as $\delta_{14}$ on four to eight lengths. They were found with a solver and are simulated by
-`traces15.py`. Every single length in $2,\dots,13$ belongs to one of the 53 pairs.
-
-The pairs do not decide larger sets: $K=\{2,\dots,10\}$ excludes the length 15, although no pair in it does (the same
-search).
-
-**Two related checks.** (i) The rule for $2,\dots,21$ of Section 10: the line 22 reads only one entry that the file leaves
-open, `AGG`, and it fails for each of the five values. This confirms without a solver that no choice of the open entries
-synchronizes the line 22. (ii) `traces15.py --relay FILE` asks the question of Observation 13.2 for a four-state table that
-synchronizes $2,\dots,14$, but not in minimal time (`https://relaymath.com/firing-squad.json`, not copied here). Its line
-15 fires at time 33 in the cells $7,\dots,15$ only. Up to then it reads 40 neighbourhoods, and each of the lengths 9, 11
-and 13 alone has a line that reads all of them. The table differs from the rule for $2,\dots,21$ in at least 57 of the 75
-entries that this rule lists, for both ways to name the two auxiliary states.
+Full text: [README2.md, Section 15](README2.md#15-keeping-the-lines-2dots8-of-a-rule-and-leaving-the-pattern).
