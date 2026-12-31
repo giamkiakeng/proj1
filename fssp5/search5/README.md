@@ -74,6 +74,7 @@ in Propositions 7.3 (12 or 13) and 7.4, (B2) alone, (B3) alone, and the problem 
 | `near2.py` | is there a rule for $2,\dots,N$ that differs from a given rule in at most $D$ of the transitions that it uses (strict formula, no class; the unused entries are free)? |
 | `traces15.py`, `traces15_sat.py` | `traces15.py`: which neighbourhoods of the line 15 under $\delta_{14}$ the lines $2,\dots,14$ also use, and which of these lines exclude the length 15 for every five-state rule that shares them (exhaustive search without a solver; `--fsdfs` repeats it with `fsdfs.c`); `traces15_sat.py`: the rules in `runs/traces15/` that show that the other pairs of lines do not (Section 13) |
 | `repair.c`, `repair22.py` | `repair.c`: all five-state rules that synchronize the lines $2,\dots,N$ and differ from a given rule in at most $D$ of its listed entries (exhaustive search without a solver; `-jump`: the same with backjumping, `-count`: exactly $D$ changes, one search per choice); `repair22.py` runs it around the rule for $2,\dots,21$ and examines the rules that it finds (Section 14) |
+| `extend.c`, `keep8.py`, `keep8_sat.py` | `extend.c`: the numbers of five-state rules that contain given entries and synchronize the lines $n_0,\dots,n$, for every $n\le N$ (exhaustive search without a solver, along the anti-diagonals; `-left V`: only the rules that leave the pattern of Section 14 in view of the line $V$; `-release K`: one search for every choice of $K$ given entries and new values for them); `keep8.py` runs it for a rule that synchronizes $2,\dots,8$ and examines the rules that it finds; `keep8_sat.py`: the same searches with a SAT solver (Section 15) |
 | `enum_satnode.py` | enumerates the models of $F_{14}$ at the satisfiable node of the stable-general tree, up to unused table entries, and writes the formula whose refutation certifies that there are no others |
 | `check_rule_formula.py`, `check_weak_lemmas.py`, `check_wwalls_enc.py` | tests: a rule of a class that synchronizes $2,\dots,N+2$ must satisfy the formula of `gcert.py` at $N$; the statements of Lemmas 6.5, 6.6 and 6.2' on the diagrams of given rules |
 | `leftb.py` | CNF: a rule that synchronizes one line with periodic input anti-diagonals at the left border (Section 8) |
@@ -1699,5 +1700,190 @@ and so does the rule in Observation 14.3 (b). This is a heuristic, not a result.
 Status: Lemma 14.2 is a proof (from Lemma 4.1 of the paper). Observations 14.1, 14.3 and 14.4 are exhaustive searches and
 simulations. In 14.3 (a) the hypotheses of Lemma 4.1 were also checked directly on the simulated half-lines, and
 `fsdfs.c`, called once for every choice of at most three entries, finds the same 67 rules. Rules with five or more changes
-that leave the pattern in view were not searched. Such a rule could still have another periodic pattern at the left
-border; Theorem 4.2 of the paper excludes every pattern of this kind for a solution.
+that leave the pattern in view were not searched; Section 15 finds some with many changes. Such a rule could still have
+another periodic pattern at the left border; Theorem 4.2 of the paper excludes every pattern of this kind for a solution.
+
+## 15. Keeping the lines $2,\dots,8$ of a rule and leaving the pattern
+
+Section 14 allows few changes. A reader of the preprint tried the opposite: keep the first lines of one rule, let all other
+entries be free, and look for rules that leave the pattern early, however many entries they change. The reader asked two
+questions. Does the line 10 exclude every such rule? Which entry should be tested first? This section answers both, and
+then asks which of the kept entries have to go.
+
+```
+cd src
+python3 keep8.py            # every number of this section but those of 15.4 (b) and 15.5; about 20 seconds
+python3 keep8.py --full     # these as well; about five minutes on four cores
+python3 keep8_sat.py        # the searches again with a SAT solver (PySAT); about eight minutes on four cores
+```
+
+**The starting rule.** Let $\delta_8$ be $\delta_{21}$ with the changes `AAL` = `G`, `ALA` = `G`, `GA*` = `G`, `GLA` = `L`,
+`LGG` = `L` and with the free entries `GLG` = `A`, `LG*` = `B`. This is the reader's choice. The rule synchronizes the lines
+$2,\dots,8$, and these lines read 53 entries:
+
+    *LA=G *GL=G *GG=F *GA=L
+    LLL=L LLA=L LL*=L LGG=L LGA=L LG*=B LAL=A LAG=A LAA=G LAB=A LBL=A LBA=B LBB=G
+    GLL=A GLG=A GLA=L GL*=G GGG=F GGA=L GG*=F GAL=A GAB=A GA*=G
+    ALL=B ALG=A ALA=G AL*=A AG*=A AAL=G AAA=G AAB=G AA*=G ABL=B ABG=A ABA=B ABB=A AB*=G
+    BLL=A BLG=G BLA=L BLB=L BL*=B BGL=A BG*=B BAL=A BAA=B BAB=L BBG=A BB*=A
+
+Let $U$ be the set of these entries. As in Lemma 13.1 (a), a five-state rule has the same lines $2,\dots,8$ as $\delta_8$ if
+and only if it has these values on $U$. The other 43 entries are free in this section, also those that $\delta_{21}$ lists.
+
+A rule *leaves the pattern in view of the line 9* if $C_9(t,i)\ne p(i)$ for a cell with $3\le i\le\frac t3+2$ and $t+i\le16$
+(Section 14). These are the cells
+
+$$(3,3),\dots,(13,3),\qquad (6,4),\dots,(12,4),\qquad (9,5),(10,5),(11,5).$$
+
+**What the line 9 decides.**
+
+> **Lemma 15.1.** Let a five-state rule have the same lines $2,\dots,8$ as $\delta_8$, and let it synchronize the line 9.
+>
+> (a) Its value on `ALB` is `G` or `B`.
+>
+> (b) It leaves the pattern in view of the line 9 if and only if the cell $(10,6)$ is `A`. This happens if `ALB` has the
+> value `B`, or if `ALB` has the value `G` and `AGB` the value `A`, and in no other case.
+>
+> (c) If it leaves the pattern, it does so in three cells: $(11,5)$ and $(12,4)$ are `G`, and $(13,3)$ is `A`.
+
+Proof. The values on $U$ give these rows of the line 9. A question mark is a cell that they do not determine.
+
+    time 0  GLLLLLLLL      time 5  GABLBALLL      time 10  LABL???AB
+    time 1  GALLLLLLL      time 6  LABLBABLL      time 11  GAB?????G
+    time 2  LABLLLLLL      time 7  GABLBLBAL      time 12  LA???????
+    time 3  GABALLLLL      time 8  LABLALBAA      time 13  G????????
+    time 4  LABABLLLL      time 9  GABLA?BBG
+
+(a) The cell $(9,6)$ reads `ALB`. The line 9 fires at time 16, but three of the five values give an `F` before that:
+
+| value of `ALB` | rows from time 9 on | first `F` |
+|---|---|---|
+| `F` | | $(9,6)$ |
+| `A` | `GABLAABBG` `LABLGGAAB` `GABGLL?GG` `LAAAA???F` | $(12,9)$ |
+| `L` | `GABLALBBG` `LABLALGAB` `GABLAALAG` `LABLGGGAA` `GABGLFL?G` | $(13,6)$ |
+
+(b) and (c) So $(9,6)$ is `G` or `B`. Then $(10,5)$ reads `LAG` or `LAB` and is `A`, $(11,4)$ reads `BLA` and is `L`, and
+$(12,3)$ reads `ABL` and is `B`. Together with the rows above, all cells in view with $t+i\le15$ have the pattern.
+
+Three cells in view are left, those with $t+i=16$. Let $x:=C_9(10,6)$. Then
+
+$$C_9(11,5)=\delta(\texttt{L},\texttt{A},x),\qquad C_9(12,4)=\delta(\texttt{B},\texttt{L},C_9(11,5)),\qquad C_9(13,3)=\delta(\texttt{A},\texttt{B},C_9(12,4)).$$
+
+The state $x$ is not `F`, because $10<16$. The other four states give:
+
+| $x$ | $(11,5)$ | $(12,4)$ | $(13,3)$ |
+|---|---|---|---|
+| `A` | `LAA` = `G` | `BLG` = `G` | `ABG` = `A` |
+| `L`, `G`, `B` | `LAL` = `LAG` = `LAB` = `A` | `BLA` = `L` | `ABL` = `B` |
+| pattern $p(i)$ | `A` | `L` | `B` |
+
+So the rule leaves the pattern exactly if $x$ is `A`. It remains to see when this happens. If `ALB` has the value `B`, then
+$(10,6)$ reads `ABB`, which has the value `A` in $U$. If `ALB` has the value `G`, then $(10,6)$ reads `AGB`. $\square$
+
+**The first new cell of the line 10.**
+
+> **Lemma 15.2.** Let the rule of Lemma 15.1 leave the pattern in view of the line 9, and let it synchronize the line 10 as
+> well. Then the cell $(10,7)$ of the line 10 is `L` or `G`. It reads `BBL` if `ALB` has the value `B`, and `GBL` if `ALB`
+> has the value `G`.
+
+Proof. At time 9 the line 10 is `GABLABBLBB` or `GABLAGBLBB`, where the cell 6 is the value of `ALB`. So $(10,7)$ reads `BBL`
+or `GBL`. Let $y$ be its state. By Lemma 15.1 the cell $(10,6)$ is `A`, and the values on $U$ give `LABLAA?LGA` at time 10,
+where the question mark is $y$. The line 10 fires at time 18, but three of the five states give an `F` before that. The rows
+after time 10 need only $y$ and the values on $U$:
+
+| $y$ | rows from time 10 on | first `F` |
+|---|---|---|
+| `F` | | $(10,7)$ |
+| `A` | `LABLAAALGA` `GABLGGGALG` `LABGLFLAAB` | $(12,6)$ |
+| `B` | `LABLAABLGA` `GABLGGBGLG` `LABGL??AAB` `GAAA????GG` `L?G??????F` | $(14,10)$ |
+
+$\square$
+
+**How many rules are left.**
+
+> **Observation 15.3.** Take the five-state rules with the same lines $2,\dots,8$ as $\delta_8$, and count them once if they
+> agree on all entries that their lines read. Their numbers are
+
+| | lines $2,\dots,9$ | lines $2,\dots,10$ | lines $2,\dots,11$ |
+|---|---|---|---|
+| rules that leave the pattern in view of the line 9 | 34,067 | 838 | 0 |
+| rules that have the pattern there | 3,274 | 59,381 | 51,820 |
+
+So the line 10 does not exclude every rule that leaves the pattern, but the line 11 does. The 838 rules are extensions of
+110 of the 34,067.
+
+The reader counts the *further* changes: the listed entries, besides the five of $\delta_8$, that differ from $\delta_{21}$.
+With at most six of them, 389 rules synchronize $2,\dots,9$. Nine of these leave the pattern, and none of the nine extends to
+the line 10. With exactly seven, 95 rules leave the pattern, and one of them extends.
+
+**Which entry first?** By Lemma 15.2 the entry of the cell $(10,7)$: `BBL` or `GBL`. Its effect can be measured. For each of
+the 34,067 rules, compute the line 10 as far as the entries with a known value determine it. This already gives a wrong
+state (an `F` too early, or no `F` at time 18) for 13,030 rules. Now test one more entry, that is, try its five values one
+after the other. If it is the entry of $(10,7)$, then all five values give a wrong state for 30,646 rules, and only 3,421
+are left. No other entry excludes more than 13,109. Of the 95 rules with exactly seven further changes the test leaves 7.
+
+**Which of the kept entries have to go?** By Observation 15.3 a rule for $2,\dots,11$ that leaves the pattern in view of the
+line 9 differs from $\delta_8$ on $U$. We *release* one or more entries of $U$: they get new values, the others keep theirs,
+and the entries outside $U$ stay free. `LLL` and `LL*` have the value `L` in every rule, so 51 entries can be released.
+
+> **Observation 15.4.** Consider the rules that leave the pattern in view of the line 9.
+>
+> (a) There are 204 ways to release one entry. Only two of them allow rules for $2,\dots,11$: `LBL` = `L` (2 rules) and
+> `*LA` = `A` (70 rules). None allows a rule for $2,\dots,12$.
+>
+> (b) There are 20,400 ways to release two entries. Only the eight in the next table allow rules for $2,\dots,12$. None
+> allows a rule for $2,\dots,13$.
+
+| released entries | rules for $2,\dots,9$ | $2,\dots,10$ | $2,\dots,11$ | $2,\dots,12$ |
+|---|---|---|---|---|
+| `LAL` = `L`, `LLA` = `A` | 21,100 | 58,737 | 2,677 | 2,005 |
+| `*GA` = `G`, `LAB` = `B` | 4,375 | 13,512 | 8,300 | 35 |
+| `LAL` = `G`, `LBL` = `L` | 17,341 | 47,356 | 1,569 | 13 |
+| `LBL` = `L`, `LLA` = `B` | 7,764 | 4,340 | 3,011 | 9 |
+| `GA*` = `B`, `LBL` = `L` | 28,168 | 14,434 | 418 | 8 |
+| `LAL` = `L`, `LBL` = `L` | 9,943 | 9,595 | 124 | 6 |
+| `ALG` = `B`, `LAL` = `L` | 111,293 | 46,501 | 598 | 2 |
+| `ALG` = `L`, `LAL` = `G` | 236,203 | 31,347 | 338 | 1 |
+
+One of the two rules with `LBL` = `L` is $\delta_{21}$ with these 28 values (20 changes and 8 free entries):
+
+    LLB=B LGG=L LGL=B LG*=B LBL=L LBG=L GLG=A GLA=L GLB=L GGL=A GGB=G GAA=B GA*=G GBL=G
+    GBA=G GBB=B GB*=G ALA=G ALB=B AGG=G AGA=G AAL=G AAG=G BGG=G BGA=B BGB=A BA*=G BBB=B
+
+In six of the eight pairs both entries belong to the seven that the line 8 is the first to read: `ALG`, `BLA`, `GGA`, `LAL`,
+`LBL`, `LGG`, `LLA`. The lines $2,\dots,7$ read the other 46 entries of $U$. Releasing any of the seven therefore keeps these
+lines. The last search allows all of these releases at once:
+
+> **Observation 15.5.** Consider the five-state rules that have the same lines $2,\dots,7$ as $\delta_8$ and leave the pattern
+> in view of the line 9, counted as in Observation 15.3. Of these rules 18,443 synchronize $2,\dots,12$, three synchronize
+> $2,\dots,13$, and none synchronizes $2,\dots,14$.
+
+Shorter ranges have 56,242,389 rules ($2,\dots,9$), 49,316,760 ($2,\dots,10$) and 2,735,330 ($2,\dots,11$). The first of the
+three rules for $2,\dots,13$ is $\delta_{21}$ with these 35 values:
+
+    LLG=A LLA=B LLB=B LGL=A LGB=L LG*=B LAL=B LBL=L LBG=G GLG=A GLA=L GLB=G GGL=A GGA=A GGB=G GAG=G GAA=A GA*=G
+    GBL=A GBG=A GBA=L GBB=L GB*=L ALA=G ALB=B AGG=A AGA=L AGB=B AAL=G AAG=G BGG=G BGA=B BGB=A BAG=G BBB=B
+
+The second is the first with `GB*` = `G`. The third is $\delta_{21}$ with these 35 values:
+
+    LLG=A LLA=B LLB=B LGL=L LGG=G LGB=B LG*=B LAL=B LA*=B LBG=A LB*=L GLG=A GLA=L GGL=A GGA=G GGB=L GAG=L GAA=A
+    GA*=G GBG=A GBA=L GBB=L GB*=B ALG=B ALA=G ALB=G AGG=G AGA=A AAL=G AAG=B BGB=L BA*=G BBL=L BBA=A BBB=A
+
+They have 27, 27 and 26 changes. Their pattern ends in the cell $(9,4)$, $(9,4)$ and $(9,5)$. With at most four changes the
+rules that leave the pattern in view reach only $2,\dots,9$ (Observation 14.4).
+
+A solution synchronizes $2,\dots,14$. So a five-state solution with the same lines $2,\dots,7$ as $\delta_8$ would still have
+the pattern in all cells in view of the line 9. By Lemma 14.2 it would have to leave it later.
+
+Status: Lemmas 15.1 and 15.2 are proofs by hand. The Observations are exhaustive searches without a solver (`extend.c`). They
+compute the lines one after the other, each of them along the anti-diagonals. When a cell reads an entry that has no value
+yet, they try all its values. Other programs confirm them:
+
+- The reader found the numbers of Observation 15.3 and of the further changes with other programs. `fsdfs2.c` finds the same
+  totals: 37,341 rules for $2,\dots,9$, 60,219 for $2,\dots,10$ and 51,820 for $2,\dots,11$.
+- `keep8_sat.py` uses a SAT solver and the formula of `mcopy.py`. In 15.3 it finds the 838 rules and none for
+  $2,\dots,11$. In 15.4 it gives the same answer for every choice, and the same last column of the table. In 15.5 it also
+  finds 18,443 rules for $2,\dots,12$, and the same three rules for $2,\dots,13$.
+
+The explicit rules were simulated. The effect of the first test is a computation of `keep8.py` alone. Rules with other lines
+$2,\dots,7$ and rules that leave the pattern later were not searched.
